@@ -8,8 +8,10 @@ from fastapi import APIRouter, HTTPException, Query, Request
 
 from app.api.schemas import (
     ArkmImportRequest,
+    BackfillRequest,
     LabelCreateRequest,
     MixerSlug,
+    PreMixTraceRequest,
     PublicAmlEnrichRequest,
     SyncTriggerRequest,
 )
@@ -31,7 +33,7 @@ async def get_health(request: Request) -> dict[str, Any]:
     sync_service = request.app.state.sync_service
     settings = request.app.state.settings
 
-    highest = await repo.get_highest_indexed_block()
+    lowest, highest, indexed_block_count = await repo.get_indexed_block_bounds()
     tip = await repo.get_meta("tip_height")
     last_sync = await repo.get_meta("last_block_sync_ts")
     last_attr_sync = await repo.get_meta("last_attribution_sync_ts")
@@ -41,7 +43,9 @@ async def get_health(request: Request) -> dict[str, Any]:
     return {
         "status": "ok",
         "data_source": settings.data_source,
+        "lowest_indexed_block": lowest,
         "highest_indexed_block": highest,
+        "indexed_block_count": indexed_block_count,
         "tip_height": int(tip) if tip else None,
         "last_block_sync_ts": int(last_sync) if last_sync else None,
         "last_attribution_sync_ts": int(last_attr_sync) if last_attr_sync else None,
@@ -439,6 +443,31 @@ async def trigger_sync(request: Request, payload: SyncTriggerRequest | None = No
 
     sync_result = await sync_service.sync_once(max_blocks=req.max_blocks)
     return {"sync": sync_result, "attribution": attr_result}
+
+
+@router.post("/sync/backfill")
+async def trigger_backfill(
+    request: Request,
+    payload: BackfillRequest | None = None,
+) -> dict[str, Any]:
+    """Politely fetch and index historical blocks older than the lowest indexed height."""
+    req = payload or BackfillRequest()
+    sync_service = request.app.state.sync_service
+    return await sync_service.backfill_once(blocks=req.blocks)
+
+
+@router.post("/attribution/trace-premix")
+async def trace_premix_provenance(
+    request: Request,
+    payload: PreMixTraceRequest | None = None,
+) -> dict[str, Any]:
+    """Trace 1-2 hops upstream of CoinJoin inputs to detect indirect flagged inflows."""
+    req = payload or PreMixTraceRequest()
+    sync_service = request.app.state.sync_service
+    return await sync_service.premix_tracer.trace_recent_inputs(
+        limit=req.limit,
+        force=req.force,
+    )
 
 
 @router.get("/discovery/candidates")

@@ -57,8 +57,10 @@ Copy `.env.example` to `.env` to customize settings (all defaults work out-of-th
 
 - `DATA_SOURCE=mempool` (`mempool` | `esplora` | `bitcoin_rpc`)
 - `MEMPOOL_API_BASE=https://mempool.space/api`
-- `INITIAL_SYNC_BLOCKS=18` (recent blocks fetched on first boot without hitting public rate limits)
-- `LIVE_POLL_INTERVAL_SECONDS=45`
+- `INITIAL_SYNC_BLOCKS=3` (fast startup near chain tip without hitting public API rate limits)
+- `ENABLE_GRADUAL_BACKFILL=true` / `TARGET_BACKFILL_BLOCKS=120` / `BACKFILL_BLOCKS_PER_CYCLE=2` (politely steps backward on idle cycles)
+- `ENABLE_PREMIX_PROVENANCE=true` / `PREMIX_MAX_HOPS=2` (traces 1–2 hops upstream of CoinJoin deposits with CoinJoin/batch guards)
+- `LIVE_POLL_INTERVAL_SECONDS=60`
 - `DATABASE_PATH=./data/mixer_intel.db` (SQLite storage designed for future ClickHouse migration)
 
 ## Documentation

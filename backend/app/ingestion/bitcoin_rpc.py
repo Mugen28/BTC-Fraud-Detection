@@ -93,6 +93,26 @@ class BitcoinRpcProvider(BlockchainProvider):
     async def get_btc_usd_price(self) -> float:
         return 0.0
 
+    async def get_transaction(self, txid: str) -> NormalizedTx | None:
+        clean = txid.strip()
+        if not clean:
+            return None
+        try:
+            raw = self._tx_cache.get(clean)
+            if raw is None:
+                raw = await self._rpc("getrawtransaction", [clean, True])
+                if len(self._tx_cache) > 4096:
+                    self._tx_cache.clear()
+                self._tx_cache[clean] = raw
+            return await self._normalize_rpc_tx(
+                raw,
+                block_height=0,
+                block_hash=str(raw.get("blockhash") or ""),
+                timestamp=int(raw.get("blocktime") or 0),
+            )
+        except (httpx.HTTPError, RuntimeError, ValueError):
+            return None
+
     async def _get_prevout(self, prev_txid: str, prev_vout: int) -> tuple[str | None, int, str]:
         cached = self._tx_cache.get(prev_txid)
         if cached is None:

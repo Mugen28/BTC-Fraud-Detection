@@ -92,6 +92,22 @@ class MixerRepository:
             row = await cur.fetchone()
             return int(row["max_h"]) if row and row["max_h"] is not None else None
 
+    async def get_lowest_indexed_block(self) -> int | None:
+        async with self.conn.execute("SELECT MIN(height) AS min_h FROM blocks") as cur:
+            row = await cur.fetchone()
+            return int(row["min_h"]) if row and row["min_h"] is not None else None
+
+    async def get_indexed_block_bounds(self) -> tuple[int | None, int | None, int]:
+        async with self.conn.execute(
+            "SELECT MIN(height) AS min_h, MAX(height) AS max_h, COUNT(*) AS cnt FROM blocks"
+        ) as cur:
+            row = await cur.fetchone()
+            if not row:
+                return None, None, 0
+            min_h = int(row["min_h"]) if row["min_h"] is not None else None
+            max_h = int(row["max_h"]) if row["max_h"] is not None else None
+            return min_h, max_h, int(row["cnt"] or 0)
+
     async def is_block_indexed(self, height: int) -> bool:
         async with self.conn.execute("SELECT 1 FROM blocks WHERE height = ?", (height,)) as cur:
             return (await cur.fetchone()) is not None
@@ -376,6 +392,30 @@ class MixerRepository:
             (limit,),
         ) as cur:
             return [str(r["addr"]) for r in await cur.fetchall()]
+
+    async def get_unflagged_round_inputs_for_premix(self, limit: int = 40) -> list[dict[str, Any]]:
+        """Return recent unflagged CoinJoin deposit inputs eligible for 1-2 hop pre-mix tracing."""
+        async with self.conn.execute(
+            """
+            SELECT
+                ri.round_txid,
+                ri.vin,
+                ri.prev_txid,
+                ri.address,
+                MAX(ri.timestamp) AS timestamp
+            FROM round_inputs ri
+            LEFT JOIN address_labels al ON al.address = ri.address
+            WHERE ri.address IS NOT NULL
+              AND ri.prev_txid IS NOT NULL
+              AND ri.prev_txid != ''
+              AND COALESCE(al.is_flagged, 0) = 0
+            GROUP BY ri.address, ri.prev_txid
+            ORDER BY MAX(ri.timestamp) DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ) as cur:
+            return [dict(r) for r in await cur.fetchall()]
 
     async def save_mixer_candidate(self, candidate: CandidateRound) -> None:
         """Persist a newly discovered CoinJoin / mixer candidate transaction."""

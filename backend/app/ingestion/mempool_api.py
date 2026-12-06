@@ -38,6 +38,7 @@ class MempoolEsploraProvider(BlockchainProvider):
         self._delay = request_delay_seconds
         self._lock = asyncio.Lock()
         self._last_request_ts = 0.0
+        self._tx_cache: dict[str, NormalizedTx] = {}
         self._owns_client = client is None
         self._client = client or httpx.AsyncClient(
             timeout=timeout_seconds,
@@ -161,6 +162,29 @@ class MempoolEsploraProvider(BlockchainProvider):
             return float(data.get("USD", 0.0))
         except (httpx.HTTPError, ValueError, TypeError):
             return 0.0
+
+    async def get_transaction(self, txid: str) -> NormalizedTx | None:
+        clean = txid.strip()
+        if not clean:
+            return None
+        cached = self._tx_cache.get(clean)
+        if cached is not None:
+            return cached
+        try:
+            raw = await self._get_json(f"/tx/{clean}")
+        except httpx.HTTPError:
+            return None
+        if not isinstance(raw, dict) or not raw.get("txid"):
+            return None
+        status = raw.get("status") or {}
+        height = int(status.get("block_height") or 0)
+        bhash = str(status.get("block_hash") or "")
+        ts = int(status.get("block_time") or 0)
+        normalized = self._normalize_tx(raw, height, bhash, ts)
+        if len(self._tx_cache) >= 1024:
+            self._tx_cache.clear()
+        self._tx_cache[clean] = normalized
+        return normalized
 
     @staticmethod
     def _normalize_tx(

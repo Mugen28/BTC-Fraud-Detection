@@ -241,7 +241,9 @@ export function Sidebar({
         <p className="text-sm font-semibold tracking-tight text-white">Live Mainnet Sync</p>
         <p className="mt-1 font-mono-data text-[11px] leading-relaxed text-zinc-400">
           {health?.highest_indexed_block
-            ? `Indexed block #${health.highest_indexed_block.toLocaleString()}`
+            ? health.lowest_indexed_block && health.indexed_block_count
+              ? `Blocks #${health.lowest_indexed_block.toLocaleString()}–#${health.highest_indexed_block.toLocaleString()} (${health.indexed_block_count})`
+              : `Indexed block #${health.highest_indexed_block.toLocaleString()}`
             : "Ready to index recent blocks"}
         </p>
         {health?.last_block_sync_ts && (

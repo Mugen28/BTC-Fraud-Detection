@@ -64,5 +64,6 @@ For frictionless local execution without Docker, persistence defaults to async *
 
 On FastAPI startup (unless `ENABLE_BACKGROUND_SYNC=false`), `SyncService` runs an asyncio loop:
 1. Syncs public attribution datasets (`OFAC`, `Ransomwhere`, `GraphSense TagPacks`) into `address_labels` (cached with configurable TTL).
-2. Fetches the latest `INITIAL_SYNC_BLOCKS` from the tip if the DB is behind, runs both Whirlpool and WabiSabi detectors on every transaction, computes anonymity sets, and enriches input/output labels.
-3. Periodically polls for new blocks (`LIVE_POLL_INTERVAL_SECONDS`) and refreshes `is_spent` / exit destination status on tracked unspent mixed outputs.
+2. Fetches the latest `INITIAL_SYNC_BLOCKS` from the tip if the DB is behind, runs Whirlpool, WabiSabi, and generic candidate detectors on every transaction, computes anonymity sets, runs `CoSpendClusterer`, and enriches input/output labels.
+3. On idle poll cycles where zero new tip blocks appeared (`ENABLE_GRADUAL_BACKFILL=true`), politely steps downward behind `lowest_indexed_block` (`BACKFILL_BLOCKS_PER_CYCLE` blocks per cycle toward `TARGET_BACKFILL_BLOCKS`).
+4. Runs `PreMixProvenanceTracer` (`ENABLE_PREMIX_PROVENANCE=true`) to inspect up to `PREMIX_MAX_HOPS` upstream transactions behind recent unflagged CoinJoin deposit inputs and refreshes `is_spent` / exit destination status on tracked unspent mixed outputs.

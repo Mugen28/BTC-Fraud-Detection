@@ -39,6 +39,12 @@ class Settings(BaseSettings):
     local_imports_dir: str = "./data/imports"
     enable_cioh_clustering: bool = True
     enable_new_mixer_discovery: bool = True
+    enable_premix_provenance: bool = True
+    premix_max_hops: int = 2
+    premix_checks_per_cycle: int = 8
+    enable_gradual_backfill: bool = True
+    target_backfill_blocks: int = 120
+    backfill_blocks_per_cycle: int = 2
 
     min_wabisabi_inputs: int = 15
     min_wabisabi_outputs: int = 20

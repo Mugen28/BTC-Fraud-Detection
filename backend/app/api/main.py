@@ -83,6 +83,12 @@ def create_app(
             enable_new_mixer_discovery=cfg.enable_new_mixer_discovery,
             enable_cioh_clustering=cfg.enable_cioh_clustering,
             enable_publicaml_enrichment=cfg.enable_publicaml_enrichment,
+            enable_premix_provenance=cfg.enable_premix_provenance,
+            premix_max_hops=cfg.premix_max_hops,
+            premix_checks_per_cycle=cfg.premix_checks_per_cycle,
+            enable_gradual_backfill=cfg.enable_gradual_backfill,
+            target_backfill_blocks=cfg.target_backfill_blocks,
+            backfill_blocks_per_cycle=cfg.backfill_blocks_per_cycle,
         )
 
         app.state.settings = cfg

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Radar, RefreshCw, Sparkles, Tags, Trash2, X } from "lucide-react";
+import { GitFork, Plus, Radar, RefreshCw, Sparkles, Tags, Trash2, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatFullDateTime, formatRelativeTime, formatTimestamp, shortenHash } from "@/lib/format";
 import type { AddressLabel } from "@/lib/types";
@@ -23,6 +23,7 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
   const [syncingPublic, setSyncingPublic] = useState(false);
   const [enrichingAml, setEnrichingAml] = useState(false);
   const [sweepingExchanges, setSweepingExchanges] = useState(false);
+  const [tracingPremix, setTracingPremix] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const loadLabels = useCallback(async () => {
@@ -84,13 +85,34 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
     setStatusMsg(null);
     try {
       const res = await api.enrichPublicAml(50);
-      setStatusMsg(`PublicAML checked ${res.queried} addresses, labeled ${res.labeled}.`);
+      if (res.status === "cooldown" || res.status === "rate_limited") {
+        setStatusMsg("PublicAML v2 is in rate-limit cooldown. Will resume automatically later.");
+      } else {
+        setStatusMsg(`PublicAML checked ${res.queried} addresses, labeled ${res.labeled}.`);
+      }
       await loadLabels();
       onChanged();
     } catch (err: unknown) {
       setStatusMsg(err instanceof Error ? err.message : "PublicAML enrichment failed.");
     } finally {
       setEnrichingAml(false);
+    }
+  };
+
+  const handleTracePremix = async () => {
+    setTracingPremix(true);
+    setStatusMsg(null);
+    try {
+      const res = await api.tracePremix(20, false);
+      setStatusMsg(
+        `Pre-mix trace checked ${res.checked} deposit inputs and propagated ${res.propagated} flagged label(s).`,
+      );
+      await loadLabels();
+      onChanged();
+    } catch (err: unknown) {
+      setStatusMsg(err instanceof Error ? err.message : "Pre-mix trace failed.");
+    } finally {
+      setTracingPremix(false);
     }
   };
 
@@ -147,6 +169,15 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
                 <strong className="text-[#111214]">PublicAML v2</strong>.
               </p>
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleTracePremix}
+                  disabled={tracingPremix}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#EAECEF] bg-white px-3 py-1.5 text-[11px] font-medium text-[#111214] hover:bg-[#F3F4F6] disabled:opacity-60"
+                >
+                  <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{tracingPremix ? "Tracing..." : "Trace Pre-Mix (1–2 Hop)"}</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleSweepExchanges}

@@ -140,6 +140,24 @@ export const api = {
       body: JSON.stringify({ max_blocks: maxBlocks, refresh_attribution: refreshAttribution }),
     }),
 
+  triggerBackfill: (blocks = 10) =>
+    fetchJson<{ status: string; blocks_processed: number; wabisabi_rounds: number; whirlpool_rounds: number }>(
+      "/api/sync/backfill",
+      {
+        method: "POST",
+        body: JSON.stringify({ blocks }),
+      },
+    ),
+
+  tracePremix: (limit = 15, force = false) =>
+    fetchJson<{ status: string; checked: number; propagated: number }>(
+      "/api/attribution/trace-premix",
+      {
+        method: "POST",
+        body: JSON.stringify({ limit, force }),
+      },
+    ),
+
   getDiscoveryCandidates: (kind?: string) =>
     fetchJson<{ items: CandidateRound[] }>(
       `/api/discovery/candidates${buildQuery({ kind, limit: 100 })}`,

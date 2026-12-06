@@ -26,6 +26,19 @@ class SyncTriggerRequest(BaseModel):
     refresh_attribution: bool = False
 
 
+class BackfillRequest(BaseModel):
+    """Parameters for stepping historical block backfill backward."""
+
+    blocks: int = Field(default=10, ge=1, le=200)
+
+
+class PreMixTraceRequest(BaseModel):
+    """Parameters for tracing 1-2 hop pre-mix provenance on recent CoinJoin inputs."""
+
+    limit: int = Field(default=15, ge=1, le=100)
+    force: bool = False
+
+
 class PublicAmlEnrichRequest(BaseModel):
     """Parameters for triggering keyless PublicAML v2 enrichment."""
 

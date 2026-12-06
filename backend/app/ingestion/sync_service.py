@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 
 from app.attribution.clustering import CoSpendClusterer
+from app.attribution.premix_tracer import PreMixProvenanceTracer
 from app.attribution.service import AttributionService
 from app.db.repository import MixerRepository
 from app.detectors import GenericCoinJoinCandidateDetector, WabiSabiDetector, WhirlpoolDetector
@@ -34,6 +35,12 @@ class SyncService:
         enable_new_mixer_discovery: bool = True,
         enable_cioh_clustering: bool = True,
         enable_publicaml_enrichment: bool = False,
+        enable_premix_provenance: bool = True,
+        premix_max_hops: int = 2,
+        premix_checks_per_cycle: int = 8,
+        enable_gradual_backfill: bool = True,
+        target_backfill_blocks: int = 120,
+        backfill_blocks_per_cycle: int = 2,
     ) -> None:
         self.provider = provider
         self.repo = repo
@@ -42,11 +49,17 @@ class SyncService:
         self.candidate_detector = candidate_detector or GenericCoinJoinCandidateDetector()
         self.attribution_service = attribution_service
         self.clusterer = CoSpendClusterer(repo)
+        self.premix_tracer = PreMixProvenanceTracer(repo, provider, max_hops=premix_max_hops)
         self.initial_sync_blocks = initial_sync_blocks
         self.enable_utxo_enrichment = enable_utxo_enrichment
         self.enable_new_mixer_discovery = enable_new_mixer_discovery
         self.enable_cioh_clustering = enable_cioh_clustering
         self.enable_publicaml_enrichment = enable_publicaml_enrichment
+        self.enable_premix_provenance = enable_premix_provenance
+        self.premix_checks_per_cycle = premix_checks_per_cycle
+        self.enable_gradual_backfill = enable_gradual_backfill
+        self.target_backfill_blocks = target_backfill_blocks
+        self.backfill_blocks_per_cycle = backfill_blocks_per_cycle
         self._sync_lock = asyncio.Lock()
         self.is_syncing = False
         self.last_error: str | None = None
@@ -127,29 +140,110 @@ class SyncService:
                     summary = await self.process_block(block)
                     processed_blocks.append(summary)
 
+                backfill_processed: list[dict[str, int]] = []
+                if (
+                    self.enable_gradual_backfill
+                    and max_blocks is None
+                    and len(processed_blocks) == 0
+                    and self.backfill_blocks_per_cycle > 0
+                ):
+                    backfill_processed = await self._step_backfill(
+                        tip_height=tip_height,
+                        blocks=self.backfill_blocks_per_cycle,
+                        min_height_floor=max(0, tip_height - self.target_backfill_blocks + 1),
+                    )
+
                 outspends_checked = 0
                 if self.enable_utxo_enrichment:
                     outspends_checked = await self._refresh_unspent_outputs(limit=25)
+
+                premix_res = None
+                if self.enable_premix_provenance:
+                    premix_res = await self.premix_tracer.trace_recent_inputs(
+                        limit=self.premix_checks_per_cycle,
+                    )
 
                 publicaml_res = None
                 if self.enable_publicaml_enrichment and self.attribution_service is not None:
                     publicaml_res = await self.attribution_service.enrich_unknown_round_addresses(limit=10)
 
+                all_processed = processed_blocks + backfill_processed
                 await self.repo.set_meta("last_block_sync_ts", str(int(time.time())))
                 return {
                     "status": "ok",
                     "tip_height": tip_height,
                     "blocks_processed": len(processed_blocks),
-                    "whirlpool_rounds": sum(b["whirlpool_rounds"] for b in processed_blocks),
-                    "wabisabi_rounds": sum(b["wabisabi_rounds"] for b in processed_blocks),
-                    "candidate_rounds": sum(b["candidate_rounds"] for b in processed_blocks),
-                    "cioh_labels_added": sum(b["cioh_labels_added"] for b in processed_blocks),
+                    "backfill_blocks_processed": len(backfill_processed),
+                    "whirlpool_rounds": sum(b["whirlpool_rounds"] for b in all_processed),
+                    "wabisabi_rounds": sum(b["wabisabi_rounds"] for b in all_processed),
+                    "candidate_rounds": sum(b["candidate_rounds"] for b in all_processed),
+                    "cioh_labels_added": sum(b["cioh_labels_added"] for b in all_processed),
                     "outspends_checked": outspends_checked,
+                    "premix": premix_res,
                     "publicaml": publicaml_res,
                 }
             except Exception as exc:
                 self.last_error = str(exc)
                 logger.exception("Sync cycle failed")
+                return {"status": "error", "error": str(exc)}
+            finally:
+                self.is_syncing = False
+
+    async def _step_backfill(
+        self,
+        tip_height: int,
+        blocks: int,
+        min_height_floor: int = 0,
+    ) -> list[dict[str, int]]:
+        """Politely fetch up to `blocks` unindexed older blocks below lowest indexed height."""
+        lowest = await self.repo.get_lowest_indexed_block()
+        anchor = (lowest - 1) if lowest is not None else tip_height
+        processed: list[dict[str, int]] = []
+        cursor = anchor
+        scanned = 0
+        while cursor >= min_height_floor and len(processed) < blocks and scanned < blocks * 4:
+            scanned += 1
+            if not await self.repo.is_block_indexed(cursor):
+                try:
+                    block = await self.provider.get_block_at_height(cursor)
+                    processed.append(await self.process_block(block))
+                except (KeyError, httpx.HTTPError, ValueError) as exc:
+                    logger.debug("Backfill stopped at height %s (%s)", cursor, exc)
+                    break
+            cursor -= 1
+        return processed
+
+    async def backfill_once(self, blocks: int = 10) -> dict[str, Any]:
+        """Explicitly index up to `blocks` historical blocks older than the lowest indexed height."""
+        async with self._sync_lock:
+            self.is_syncing = True
+            self.last_error = None
+            try:
+                tip_height = await self.provider.get_tip_height()
+                processed = await self._step_backfill(
+                    tip_height=tip_height,
+                    blocks=max(1, blocks),
+                    min_height_floor=0,
+                )
+                premix_res = None
+                if self.enable_premix_provenance and processed:
+                    premix_res = await self.premix_tracer.trace_recent_inputs(
+                        limit=self.premix_checks_per_cycle,
+                    )
+                await self.repo.set_meta("last_block_sync_ts", str(int(time.time())))
+                return {
+                    "status": "ok",
+                    "tip_height": tip_height,
+                    "blocks_processed": len(processed),
+                    "whirlpool_rounds": sum(b["whirlpool_rounds"] for b in processed),
+                    "wabisabi_rounds": sum(b["wabisabi_rounds"] for b in processed),
+                    "candidate_rounds": sum(b["candidate_rounds"] for b in processed),
+                    "cioh_labels_added": sum(b["cioh_labels_added"] for b in processed),
+                    "premix": premix_res,
+                }
+            except Exception as exc:
+                self.last_error = str(exc)
+                logger.exception("Backfill cycle failed")
                 return {"status": "error", "error": str(exc)}
             finally:
                 self.is_syncing = False

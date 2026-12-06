@@ -3,7 +3,9 @@ export type MixerSlug = "wabisabi" | "whirlpool";
 export interface HealthStatus {
   status: string;
   data_source: string;
+  lowest_indexed_block?: number | null;
   highest_indexed_block: number | null;
+  indexed_block_count?: number;
   tip_height: number | null;
   last_block_sync_ts: number | null;
   last_attribution_sync_ts?: number | null;

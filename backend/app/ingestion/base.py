@@ -91,6 +91,10 @@ class BlockchainProvider(ABC):
     async def get_btc_usd_price(self) -> float:
         """Return current BTC/USD spot price (or 0.0 if unavailable)."""
 
+    async def get_transaction(self, txid: str) -> NormalizedTx | None:
+        """Fetch and normalize a single historical transaction by txid (optional)."""
+        return None
+
     async def close(self) -> None:
         """Release underlying HTTP/RPC client resources."""
         return

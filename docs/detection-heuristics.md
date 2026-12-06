@@ -82,3 +82,11 @@ Transactions not matched by `WhirlpoolDetector` or `WabiSabiDetector` are evalua
 ### Conservative Co-Spend Clustering (`CoSpendClusterer`)
 - Applies the **Common-Input-Ownership Heuristic (CIOH)** strictly to **non-CoinJoin** multi-input transactions (`2 <= unique_inputs <= 80`) when all flagged anchors in the transaction agree on a single flagged entity.
 - Never propagates labels across detected CoinJoin or candidate CoinJoin transactions.
+
+### Bounded 1–2 Hop Pre-Mix Provenance Tracing (`PreMixProvenanceTracer`, `backend/app/attribution/premix_tracer.py`)
+- Threat actors rarely move coins directly (`0-hop`) from a sanctioned/hacked address straight into a CoinJoin round. `PreMixProvenanceTracer` fetches up to `1–2` upstream funding transactions (`prev_txid`) behind recent unflagged `round_inputs` via `BlockchainProvider.get_transaction`.
+- **False-Positive Guards:**
+  - Stops and refuses taint propagation whenever an ancestor transaction is a coinbase reward, matches any CoinJoin detector (`Whirlpool`, `WabiSabi`, or `GenericCoinJoinCandidateDetector`), or distributes to `> 15` spendable outputs (exchange/batch payout filter).
+  - For Hop-2 expansion, skips Hop-1 fan-ins exceeding `6` inputs and propagates only when all flagged ancestors identify a single consistent `(entity_name, category)`.
+  - Persists checked `prev_txid` values in `sync_meta` (`premix_checked_txids`, 24h TTL) to prevent redundant API lookups.
+- **Limitations:** Relies on `get_transaction` support from Mempool/Esplora or Bitcoin Core RPC (`txindex=1` or reachable prevouts) and marks propagated deposits with `confidence = "heuristic"` and `source = "premix/{hop}hop"`.
