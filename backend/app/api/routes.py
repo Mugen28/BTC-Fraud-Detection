@@ -10,6 +10,7 @@ from app.api.schemas import (
     ArkmImportRequest,
     BackfillRequest,
     LabelCreateRequest,
+    LabelFlagUpdateRequest,
     MixerSlug,
     PreMixTraceRequest,
     PublicAmlEnrichRequest,
@@ -432,6 +433,20 @@ async def create_label(payload: LabelCreateRequest, request: Request) -> dict[st
         ]
     )
     return {"status": "saved", "address": payload.address}
+
+
+@router.patch("/labels/{address}")
+async def update_label_flag(
+    address: str,
+    payload: LabelFlagUpdateRequest,
+    request: Request,
+) -> dict[str, Any]:
+    """Explicitly flag or unflag an existing address label."""
+    repo = request.app.state.repo
+    updated = await repo.set_label_flagged(address, payload.is_flagged)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Address label not found")
+    return {"status": "updated", "address": address, "is_flagged": payload.is_flagged}
 
 
 @router.delete("/labels/{address}")

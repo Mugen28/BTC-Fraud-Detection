@@ -134,6 +134,15 @@ export const api = {
       method: "DELETE",
     }),
 
+  setLabelFlagged: (address: string, isFlagged: boolean) =>
+    fetchJson<{ status: string; address: string; is_flagged: boolean }>(
+      `/api/labels/${encodeURIComponent(address)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ is_flagged: isFlagged }),
+      },
+    ),
+
   triggerSync: (maxBlocks = 3, refreshAttribution = false) =>
     fetchJson<{ sync: Record<string, unknown>; attribution: Record<string, unknown> | null }>("/api/sync/trigger", {
       method: "POST",

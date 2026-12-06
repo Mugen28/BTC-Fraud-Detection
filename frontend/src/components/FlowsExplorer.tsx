@@ -8,6 +8,7 @@ import {
   PinOff,
   SlidersHorizontal,
   Sparkles,
+  X,
 } from "lucide-react";
 import { CopyableText } from "@/components/CopyableText";
 import {
@@ -31,6 +32,7 @@ interface FlowsExplorerProps {
   onClearPin: () => void;
   onOpenTracer: (roundTxid: string, pinVin?: number | null) => void;
   onOpenLabelsModal?: () => void;
+  onUnflagAddress?: (address: string) => void;
 }
 
 function exportFlowsCsv(deposits: DepositItem[], withdrawals: WithdrawalItem[], isPinned: boolean) {
@@ -79,6 +81,7 @@ export function FlowsExplorer({
   onClearPin,
   onOpenTracer,
   onOpenLabelsModal,
+  onUnflagAddress,
 }: FlowsExplorerProps) {
   return (
     <section
@@ -241,13 +244,27 @@ export function FlowsExplorer({
                             />
                             {dep.entity_name && (
                               <span
-                                className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                                className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                                   dep.is_flagged
                                     ? "bg-rose-50 text-rose-700 ring-1 ring-rose-200"
                                     : "bg-[#F3F4F6] text-[#374151]"
                                 }`}
                               >
-                                {dep.entity_name}
+                                <span>{dep.entity_name}</span>
+                                {dep.is_flagged && dep.address && onUnflagAddress && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onUnflagAddress(dep.address!);
+                                    }}
+                                    title={`Unflag ${dep.address}`}
+                                    aria-label={`Unflag ${dep.address}`}
+                                    className="cursor-pointer rounded p-0.5 text-rose-500 hover:bg-rose-200/70 hover:text-rose-800"
+                                  >
+                                    <X className="h-2.5 w-2.5" aria-hidden="true" />
+                                  </button>
+                                )}
                               </span>
                             )}
                             {dep.is_remix && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { GitFork, Plus, Radar, RefreshCw, Sparkles, Tags, Trash2, X } from "lucide-react";
+import { Flag, FlagOff, GitFork, Plus, Radar, RefreshCw, Sparkles, Tags, Trash2, X } from "lucide-react";
 import { CopyableText } from "@/components/CopyableText";
 import { api } from "@/lib/api";
 import { formatFullDateTime, formatRelativeTime, formatTimestamp } from "@/lib/format";
@@ -17,6 +17,7 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
   const [labels, setLabels] = useState<AddressLabel[]>([]);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
+  const [flaggedOnlyFilter, setFlaggedOnlyFilter] = useState(false);
   const [address, setAddress] = useState("");
   const [entityName, setEntityName] = useState("");
   const [category, setCategory] = useState("hack");
@@ -29,13 +30,13 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
 
   const loadLabels = useCallback(async () => {
     try {
-      const res = await api.getLabels(search, false);
+      const res = await api.getLabels(search, flaggedOnlyFilter);
       setLabels(res.items);
       setTotal(res.total);
     } catch {
       // handled gracefully
     }
-  }, [search]);
+  }, [search, flaggedOnlyFilter]);
 
   useEffect(() => {
     if (open) loadLabels();
@@ -61,7 +62,18 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
   };
 
   const handleDelete = async (addr: string) => {
+    setStatusMsg(null);
     await api.deleteLabel(addr);
+    setStatusMsg(`Deleted label for ${addr}.`);
+    await loadLabels();
+    onChanged();
+  };
+
+  const handleToggleFlag = async (lbl: AddressLabel) => {
+    setStatusMsg(null);
+    const nextFlagged = !lbl.is_flagged;
+    await api.setLabelFlagged(lbl.address, nextFlagged);
+    setStatusMsg(nextFlagged ? `Flagged ${lbl.address}.` : `Unflagged ${lbl.address}.`);
     await loadLabels();
     onChanged();
   };
@@ -139,7 +151,7 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
       aria-modal="true"
       aria-label="Entity Labels and Public Datasets"
     >
-      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl border border-[#EAECEF] bg-white shadow-2xl">
+      <div className="flex max-h-[88vh] w-full max-w-4xl flex-col rounded-2xl border border-[#EAECEF] bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#EAECEF] px-6 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111214] text-white">
@@ -264,44 +276,65 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
 
           {statusMsg && <p className="text-xs font-medium text-emerald-600">{statusMsg}</p>}
 
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter labels by address, entity, or category..."
-            className="w-full rounded-xl border border-[#EAECEF] bg-[#F7F8FA] px-3.5 py-2 text-xs text-[#111214] placeholder:text-[#9CA3AF]"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filter labels by address, entity, or category..."
+              className="min-w-0 flex-1 rounded-xl border border-[#EAECEF] bg-[#F7F8FA] px-3.5 py-2 text-xs text-[#111214] placeholder:text-[#9CA3AF]"
+            />
+            <button
+              type="button"
+              onClick={() => setFlaggedOnlyFilter((prev) => !prev)}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+                flaggedOnlyFilter
+                  ? "border-[#111214] bg-[#111214] text-white"
+                  : "border-[#EAECEF] bg-white text-[#4B5563] hover:bg-[#F3F4F6]"
+              }`}
+            >
+              <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Flagged Only</span>
+            </button>
+          </div>
 
-          <div className="max-h-64 overflow-y-auto rounded-xl border border-[#EAECEF]">
+          <div className="max-h-72 overflow-auto rounded-xl border border-[#EAECEF]">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 border-b border-[#EAECEF] bg-[#F9FAFB] text-[11px] font-medium text-[#6B7280]">
+              <thead className="sticky top-0 z-20 border-b border-[#EAECEF] bg-[#F9FAFB] text-[11px] font-medium text-[#6B7280]">
                 <tr>
-                  <th className="px-3.5 py-2.5">Address</th>
-                  <th className="px-3.5 py-2.5">Entity</th>
-                  <th className="px-3.5 py-2.5">Category</th>
-                  <th className="px-3.5 py-2.5">Source</th>
-                  <th className="px-3.5 py-2.5">Added / Updated</th>
-                  <th className="px-3.5 py-2.5 text-right">Remove</th>
+                  <th className="px-3 py-2.5">Address</th>
+                  <th className="px-3 py-2.5">Entity</th>
+                  <th className="px-3 py-2.5">Category</th>
+                  <th className="px-3 py-2.5">Source</th>
+                  <th className="px-3 py-2.5">Added / Updated</th>
+                  <th className="sticky right-0 z-30 bg-[#F9FAFB] px-3 py-2.5 text-right shadow-[-4px_0_8px_-6px_rgba(0,0,0,0.12)]">
+                    Actions
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F3F4F6]">
+              <tbody className="divide-y divide-[#F3F4F6] bg-white">
                 {labels.map((lbl) => (
-                  <tr key={lbl.address} className="hover:bg-[#FAFAFA]">
-                    <td className="px-3.5 py-2.5 font-mono-data text-[11px] text-[#111214]">
-                      <CopyableText value={lbl.address} head={10} tail={8} className="text-[11px]" />
+                  <tr key={lbl.address} className="group hover:bg-[#FAFAFA]">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-mono-data text-[11px] text-[#111214]">
+                      <CopyableText value={lbl.address} head={8} tail={6} className="text-[11px]" />
                     </td>
-                    <td className="px-3.5 py-2.5 font-medium text-[#111214]">
-                      {lbl.entity_name}
+                    <td className="px-3 py-2.5 font-medium text-[#111214]">
+                      <span>{lbl.entity_name}</span>
                       {lbl.is_flagged && (
-                        <span className="ml-1.5 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
+                        <span className="ml-1.5 inline-block rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
                           FLAGGED
                         </span>
                       )}
                     </td>
-                    <td className="px-3.5 py-2.5 text-[#4B5563]">{lbl.category}</td>
-                    <td className="px-3.5 py-2.5 text-[11px] text-[#6B7280]">{lbl.source}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-[#4B5563]">{lbl.category}</td>
                     <td
-                      className="whitespace-nowrap px-3.5 py-2.5 font-mono-data text-[11px] text-[#6B7280]"
+                      className="max-w-[140px] truncate px-3 py-2.5 text-[11px] text-[#6B7280]"
+                      title={lbl.source}
+                    >
+                      {lbl.source}
+                    </td>
+                    <td
+                      className="whitespace-nowrap px-3 py-2.5 font-mono-data text-[11px] text-[#6B7280]"
                       title={`Added: ${formatFullDateTime(lbl.created_at || lbl.updated_at)} | Updated: ${formatFullDateTime(lbl.updated_at)}`}
                     >
                       <div>{formatTimestamp(lbl.created_at || lbl.updated_at)}</div>
@@ -309,15 +342,45 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
                         {formatRelativeTime(lbl.updated_at)}
                       </div>
                     </td>
-                    <td className="px-3.5 py-2.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(lbl.address)}
-                        aria-label={`Delete label ${lbl.address}`}
-                        className="cursor-pointer rounded-lg p-1 text-[#6B7280] hover:bg-rose-50 hover:text-rose-600"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
+                    <td className="sticky right-0 z-10 whitespace-nowrap bg-white px-3 py-2.5 text-right shadow-[-4px_0_8px_-6px_rgba(0,0,0,0.12)] group-hover:bg-[#FAFAFA]">
+                      <div className="inline-flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleFlag(lbl)}
+                          title={lbl.is_flagged ? "Unflag address" : "Flag address"}
+                          aria-label={
+                            lbl.is_flagged
+                              ? `Unflag label ${lbl.address}`
+                              : `Flag label ${lbl.address}`
+                          }
+                          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] font-medium transition-colors ${
+                            lbl.is_flagged
+                              ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                              : "border-[#EAECEF] bg-white text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111214]"
+                          }`}
+                        >
+                          {lbl.is_flagged ? (
+                            <>
+                              <FlagOff className="h-3 w-3" aria-hidden="true" />
+                              <span>Unflag</span>
+                            </>
+                          ) : (
+                            <>
+                              <Flag className="h-3 w-3" aria-hidden="true" />
+                              <span>Flag</span>
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(lbl.address)}
+                          title="Delete label completely"
+                          aria-label={`Delete label ${lbl.address}`}
+                          className="cursor-pointer rounded-lg border border-transparent p-1.5 text-[#6B7280] hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -19,6 +19,12 @@ class LabelCreateRequest(BaseModel):
     notes: str | None = Field(default=None, max_length=500)
 
 
+class LabelFlagUpdateRequest(BaseModel):
+    """Payload to toggle flagged state of an existing address label."""
+
+    is_flagged: bool
+
+
 class SyncTriggerRequest(BaseModel):
     """Optional parameters when manually triggering a sync cycle."""
 

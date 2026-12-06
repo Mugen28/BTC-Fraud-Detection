@@ -216,3 +216,36 @@ def test_postmix_consolidation_detected_and_exposed_via_api(tmp_path: Path) -> N
         assert items[0]["consolidated_input_count"] == 2
         assert items[0]["destination_entity"] == "OKX"
         assert items[0]["total_btc"] == 0.02
+
+
+def test_patch_unflag_and_delete_label(tmp_path: Path) -> None:
+    cfg = Settings(
+        database_path=str(tmp_path / "labels_toggle.db"),
+        enable_background_sync=False,
+        enable_public_attribution_sync=False,
+        enable_publicaml_enrichment=False,
+        enable_premix_provenance=False,
+        enable_gradual_backfill=False,
+    )
+    app = create_app(
+        settings=cfg,
+        provider_override=ConsolidationMockProvider(blocks={870900: NormalizedBlock(870900, "h900", 1732690000, 0, [])}),
+    )
+    addr = "bc1qcustomflagtest00000000000000"
+    with TestClient(app) as client:
+        res_create = client.post(
+            "/api/labels",
+            json={"address": addr, "entity_name": "test", "category": "hack", "is_flagged": True},
+        )
+        assert res_create.status_code == 201
+
+        res_unflag = client.patch(f"/api/labels/{addr}", json={"is_flagged": False})
+        assert res_unflag.status_code == 200
+        assert res_unflag.json()["is_flagged"] is False
+
+        listed = client.get(f"/api/labels?search={addr}&flagged_only=true").json()["items"]
+        assert listed == []
+
+        res_del = client.delete(f"/api/labels/{addr}")
+        assert res_del.status_code == 200
+        assert client.get(f"/api/labels?search={addr}").json()["items"] == []

@@ -133,6 +133,11 @@ export default function DashboardPage() {
     setSelectedRange({ startTs, endTs });
   }, []);
 
+  const handleUnflagAddress = async (addr: string) => {
+    await api.setLabelFlagged(addr, false);
+    await loadAll();
+  };
+
   const handleTriggerSync = async () => {
     setIsSyncingNow(true);
     try {
@@ -244,6 +249,7 @@ export default function DashboardPage() {
                 }}
                 onOpenTracer={(txid, pinVin) => setTracerTarget({ txid, pinVin })}
                 onOpenLabelsModal={() => setLabelsModalOpen(true)}
+                onUnflagAddress={handleUnflagAddress}
               />
 
               <RoundsTable rounds={rounds} onOpenTracer={(txid) => setTracerTarget({ txid })} />
@@ -267,6 +273,7 @@ export default function DashboardPage() {
                 }}
                 onOpenTracer={(txid, pinVin) => setTracerTarget({ txid, pinVin })}
                 onOpenLabelsModal={() => setLabelsModalOpen(true)}
+                onUnflagAddress={handleUnflagAddress}
               />
             </>
           )}
@@ -296,6 +303,7 @@ export default function DashboardPage() {
                 }}
                 onOpenTracer={(txid, pinVin) => setTracerTarget({ txid, pinVin })}
                 onOpenLabelsModal={() => setLabelsModalOpen(true)}
+                onUnflagAddress={handleUnflagAddress}
               />
             </>
           )}

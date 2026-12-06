@@ -432,6 +432,15 @@ class MixerRepository:
         await self.conn.commit()
         return len(rows)
 
+    async def set_label_flagged(self, address: str, is_flagged: bool) -> bool:
+        """Explicitly set or clear the is_flagged bit on an existing address label."""
+        cur = await self.conn.execute(
+            "UPDATE address_labels SET is_flagged = ?, updated_at = ? WHERE address = ?",
+            (int(bool(is_flagged)), int(time.time()), address.strip()),
+        )
+        await self.conn.commit()
+        return cur.rowcount > 0
+
     async def delete_label(self, address: str) -> bool:
         cur = await self.conn.execute("DELETE FROM address_labels WHERE address = ?", (address.strip(),))
         await self.conn.commit()

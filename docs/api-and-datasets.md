@@ -38,7 +38,8 @@ All endpoints return JSON. Interactive OpenAPI docs are available at `/docs`.
 | `GET` | `/api/tracer/{txid}` | Graph payload (`nodes` + `edges`) around a CoinJoin round or pinned deposit for the Tracer Visualizer |
 | `GET` | `/api/labels` | List/search attributed addresses and entities |
 | `POST` | `/api/labels` | Add a custom address label / flagged entity |
-| `DELETE` | `/api/labels/{address}` | Remove a custom address label |
+| `PATCH` | `/api/labels/{address}` | Toggle `is_flagged` state (`flag` / `unflag`) on an existing label |
+| `DELETE` | `/api/labels/{address}` | Remove an address label completely |
 | `POST` | `/api/sync/trigger` | Trigger an immediate incremental block + attribution sync |
 | `POST` | `/api/sync/backfill` | Politely step historical block indexing downward (`blocks` older than `lowest_indexed_block`) |
 | `GET` | `/api/discovery/candidates` | List emerging/new CoinJoin candidates outside Wasabi & Whirlpool rules |
