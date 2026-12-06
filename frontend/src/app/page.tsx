@@ -8,6 +8,7 @@ import { KpiStrip } from "@/components/KpiStrip";
 import { LabelsManagerModal } from "@/components/LabelsManagerModal";
 import { MixerCharts } from "@/components/MixerCharts";
 import { RoundsTable } from "@/components/RoundsTable";
+import { Sidebar, type NavSection } from "@/components/Sidebar";
 import { TopNav } from "@/components/TopNav";
 import { TracerDrawer } from "@/components/TracerDrawer";
 import { api } from "@/lib/api";
@@ -25,6 +26,9 @@ import type {
 
 export default function DashboardPage() {
   const [activeMixer, setActiveMixer] = useState<MixerSlug>("wabisabi");
+  const [activeSection, setActiveSection] = useState<NavSection>("overview");
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [bucket, setBucket] = useState<"hour" | "day">("hour");
   const [selectedRange, setSelectedRange] = useState<{ startTs: number | null; endTs: number | null }>({
@@ -101,7 +105,6 @@ export default function DashboardPage() {
     loadAll();
   }, [loadAll]);
 
-  // Poll health & refresh dashboard smoothly every 20 seconds
   useEffect(() => {
     const id = setInterval(() => {
       loadAll();
@@ -133,62 +136,173 @@ export default function DashboardPage() {
     }
   };
 
+  const mixerDisplayName =
+    activeMixer === "wabisabi" ? "Wasabi CoinJoin (WabiSabi)" : "Samourai Whirlpool";
+
+  const sectionHeading =
+    activeSection === "pin_trace"
+      ? `${mixerDisplayName} — Pin & Trace`
+      : activeSection === "flagged"
+        ? `${mixerDisplayName} — Flagged Entities`
+        : activeSection === "rounds"
+          ? `${mixerDisplayName} — Mixing Rounds`
+          : `${mixerDisplayName} Overview`;
+
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-50">
-      <TopNav
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-[#F7F8FA] text-[#111214]">
+      <Sidebar
         activeMixer={activeMixer}
+        activeSection={activeSection}
         onSelectMixer={handleMixerChange}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSelectSection={setActiveSection}
+        onOpenLabelsModal={() => setLabelsModalOpen(true)}
         health={health}
         isSyncingNow={isSyncingNow}
         onTriggerSync={handleTriggerSync}
-        onOpenLabelsModal={() => setLabelsModalOpen(true)}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <main className="mx-auto max-w-[1600px] space-y-5 px-4 py-5 sm:px-6">
-        {apiError && (
-          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
-            Backend connection warning: {apiError}
+      <div className="flex min-w-0 max-w-full flex-1 flex-col overflow-x-hidden">
+        <TopNav
+          activeMixer={activeMixer}
+          onSelectMixer={handleMixerChange}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          health={health}
+          onOpenLabelsModal={() => setLabelsModalOpen(true)}
+          onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+          onTriggerSync={handleTriggerSync}
+        />
+
+        <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+          {/* Page Header matching "Welcome back, Cooper! / Here's your current sales overview" */}
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="break-words text-xl font-semibold tracking-tight text-[#111214] sm:text-2xl">
+                {sectionHeading}
+              </h1>
+              <p className="mt-1 text-[13px] text-[#6B7280]">
+                Live CoinJoin telemetry, anonymity sets, and post-mix Δ AMOUNT attribution.
+              </p>
+            </div>
           </div>
-        )}
 
-        <KpiStrip overview={overview} loading={loading} />
+          {apiError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+              Backend connection warning: {apiError}
+            </div>
+          )}
 
-        <MixerCharts
-          series={chartSeries}
-          bucket={bucket}
-          onBucketChange={setBucket}
-          selectedRange={selectedRange}
-          onRangeSelect={handleRangeSelect}
-        />
+          {activeSection === "overview" && (
+            <>
+              <KpiStrip overview={overview} loading={loading} />
 
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <FlaggedEntriesPanel
-            entries={flaggedEntries}
-            selectedEntity={selectedEntity}
-            onSelectEntity={setSelectedEntity}
-          />
-          <ExitBreakdownPanel exits={exits} />
-        </section>
+              <section className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-12">
+                <div className="min-w-0 xl:col-span-7">
+                  <MixerCharts
+                    series={chartSeries}
+                    bucket={bucket}
+                    onBucketChange={setBucket}
+                    selectedRange={selectedRange}
+                    onRangeSelect={handleRangeSelect}
+                  />
+                </div>
+                <div className="min-w-0 xl:col-span-5">
+                  <FlaggedEntriesPanel
+                    entries={flaggedEntries}
+                    exits={exits}
+                    selectedEntity={selectedEntity}
+                    onSelectEntity={setSelectedEntity}
+                    onViewAllFlagged={() => setActiveSection("flagged")}
+                  />
+                </div>
+              </section>
 
-        <FlowsExplorer
-          deposits={deposits}
-          withdrawals={withdrawals}
-          pinnedDeposit={pinnedDeposit}
-          pinnedDetails={pinnedDetails}
-          flaggedOnly={flaggedOnly}
-          onToggleFlaggedOnly={setFlaggedOnly}
-          onPinDeposit={(txid, vin) => setPinnedDeposit({ txid, vin })}
-          onClearPin={() => {
-            setPinnedDeposit(null);
-            setPinnedDetails(null);
-          }}
-          onOpenTracer={(txid, pinVin) => setTracerTarget({ txid, pinVin })}
-        />
+              <FlowsExplorer
+                deposits={deposits}
+                withdrawals={withdrawals}
+                pinnedDeposit={pinnedDeposit}
+                pinnedDetails={pinnedDetails}
+                flaggedOnly={flaggedOnly}
+                onToggleFlaggedOnly={setFlaggedOnly}
+                onPinDeposit={(txid, vin) => setPinnedDeposit({ txid, vin })}
+                onClearPin={() => {
+                  setPinnedDeposit(null);
+                  setPinnedDetails(null);
+                }}
+                onOpenTracer={(txid, pinVin) => setTracerTarget({ txid, pinVin })}
+                onOpenLabelsModal={() => setLabelsModalOpen(true)}
+              />
 
-        <RoundsTable rounds={rounds} onOpenTracer={(txid) => setTracerTarget({ txid })} />
-      </main>
+              <RoundsTable rounds={rounds} onOpenTracer={(txid) => setTracerTarget({ txid })} />
+            </>
+          )}
+
+          {activeSection === "pin_trace" && (
+            <>
+              <ExitBreakdownPanel exits={exits} />
+              <FlowsExplorer
+                deposits={deposits}
+                withdrawals={withdrawals}
+                pinnedDeposit={pinnedDeposit}
+                pinnedDetails={pinnedDetails}
+                flaggedOnly={flaggedOnly}
+                onToggleFlaggedOnly={setFlaggedOnly}
+                onPinDeposit={(txid, vin) => setPinnedDeposit({ txid, vin })}
+                onClearPin={() => {
+                  setPinnedDeposit(null);
+                  setPinnedDetails(null);
+                }}
+                onOpenTracer={(txid, pinVin) => setTracerTarget({ txid, pinVin })}
+                onOpenLabelsModal={() => setLabelsModalOpen(true)}
+              />
+            </>
+          )}
+
+          {activeSection === "flagged" && (
+            <>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <FlaggedEntriesPanel
+                  entries={flaggedEntries}
+                  exits={exits}
+                  selectedEntity={selectedEntity}
+                  onSelectEntity={setSelectedEntity}
+                />
+                <ExitBreakdownPanel exits={exits} />
+              </div>
+              <FlowsExplorer
+                deposits={deposits}
+                withdrawals={withdrawals}
+                pinnedDeposit={pinnedDeposit}
+                pinnedDetails={pinnedDetails}
+                flaggedOnly={true}
+                onToggleFlaggedOnly={setFlaggedOnly}
+                onPinDeposit={(txid, vin) => setPinnedDeposit({ txid, vin })}
+                onClearPin={() => {
+                  setPinnedDeposit(null);
+                  setPinnedDetails(null);
+                }}
+                onOpenTracer={(txid, pinVin) => setTracerTarget({ txid, pinVin })}
+                onOpenLabelsModal={() => setLabelsModalOpen(true)}
+              />
+            </>
+          )}
+
+          {activeSection === "rounds" && (
+            <>
+              <MixerCharts
+                series={chartSeries}
+                bucket={bucket}
+                onBucketChange={setBucket}
+                selectedRange={selectedRange}
+                onRangeSelect={handleRangeSelect}
+              />
+              <RoundsTable rounds={rounds} onOpenTracer={(txid) => setTracerTarget({ txid })} />
+            </>
+          )}
+        </main>
+      </div>
 
       <TracerDrawer
         roundTxid={tracerTarget?.txid ?? null}

@@ -79,16 +79,18 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Entity Labels and Public Datasets"
     >
-      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl border border-slate-800 bg-[#101624] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Tags className="h-4 w-4 text-amber-400" aria-hidden="true" />
-            <h3 className="text-sm font-semibold text-slate-100">
+      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl border border-[#EAECEF] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#EAECEF] px-6 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111214] text-white">
+              <Tags className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <h3 className="text-sm font-semibold text-[#111214]">
               Entity Attribution &amp; Public Datasets ({total.toLocaleString()} addresses)
             </h3>
           </div>
@@ -96,37 +98,41 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
             type="button"
             onClick={onClose}
             aria-label="Close labels modal"
-            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="cursor-pointer rounded-xl border border-[#EAECEF] p-1.5 text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111214]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="space-y-4 overflow-y-auto p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#090D16] p-3 text-xs">
-            <p className="text-slate-300">
-              Sources: <strong>0xB10C OFAC SDN</strong>, <strong>Ransomwhere</strong>,{" "}
-              <strong>GraphSense TagPacks</strong> (Lazarus, Hacks, Hydra, Exchanges).
+        <div className="space-y-4 overflow-y-auto p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EAECEF] bg-[#F7F8FA] p-3.5 text-xs">
+            <p className="text-[#4B5563]">
+              Sources: <strong className="text-[#111214]">0xB10C OFAC SDN</strong>,{" "}
+              <strong className="text-[#111214]">Ransomwhere</strong>,{" "}
+              <strong className="text-[#111214]">GraphSense TagPacks</strong>.
             </p>
             <button
               type="button"
               onClick={handleRefreshPublic}
               disabled={syncingPublic}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25 disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#111214] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#27272A] disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${syncingPublic ? "animate-spin" : ""}`} aria-hidden="true" />
               <span>{syncingPublic ? "Fetching..." : "Refresh Public Lists"}</span>
             </button>
           </div>
 
-          <form onSubmit={handleAdd} className="grid grid-cols-1 gap-2 rounded-xl border border-slate-800 bg-[#090D16] p-3 sm:grid-cols-12">
+          <form
+            onSubmit={handleAdd}
+            className="grid grid-cols-1 gap-2 rounded-xl border border-[#EAECEF] bg-[#FAFAFA] p-3.5 sm:grid-cols-12"
+          >
             <input
               type="text"
               required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Bitcoin address (bc1q... / 1... / 3...)"
-              className="rounded-lg border border-slate-700 bg-[#101624] px-2.5 py-1.5 font-mono-data text-xs text-slate-100 placeholder:text-slate-500 sm:col-span-5"
+              className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 font-mono-data text-xs text-[#111214] placeholder:text-[#9CA3AF] sm:col-span-5"
             />
             <input
               type="text"
@@ -134,13 +140,13 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
               value={entityName}
               onChange={(e) => setEntityName(e.target.value)}
               placeholder="Entity name (e.g. Bitget Hacker)"
-              className="rounded-lg border border-slate-700 bg-[#101624] px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 sm:col-span-3"
+              className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111214] placeholder:text-[#9CA3AF] sm:col-span-3"
             />
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               aria-label="Entity category"
-              className="rounded-lg border border-slate-700 bg-[#101624] px-2 py-1.5 text-xs text-slate-100 sm:col-span-2"
+              className="rounded-xl border border-[#E5E7EB] bg-white px-2.5 py-2 text-xs text-[#111214] sm:col-span-2"
             >
               <option value="hack">hack</option>
               <option value="sanction">sanction</option>
@@ -152,67 +158,65 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
             </select>
             <button
               type="submit"
-              className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 sm:col-span-2"
+              className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl bg-[#111214] px-3 py-2 text-xs font-medium text-white hover:bg-[#27272A] sm:col-span-2"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add</span>
             </button>
-            <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] text-slate-300 sm:col-span-12">
+            <label className="inline-flex cursor-pointer items-center gap-2 pt-1 text-[11px] text-[#4B5563] sm:col-span-12">
               <input
                 type="checkbox"
                 checked={isFlagged}
                 onChange={(e) => setIsFlagged(e.target.checked)}
-                className="h-3.5 w-3.5 accent-rose-500"
+                className="h-3.5 w-3.5 accent-[#111214]"
               />
               <span>Flag as high-risk / illicit entity in Flagged Entries</span>
             </label>
           </form>
 
-          {statusMsg && (
-            <p className="text-xs text-emerald-400">{statusMsg}</p>
-          )}
+          {statusMsg && <p className="text-xs font-medium text-emerald-600">{statusMsg}</p>}
 
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter labels by address, entity, or category..."
-            className="w-full rounded-lg border border-slate-800 bg-[#090D16] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500"
+            className="w-full rounded-xl border border-[#EAECEF] bg-[#F7F8FA] px-3.5 py-2 text-xs text-[#111214] placeholder:text-[#9CA3AF]"
           />
 
-          <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-800">
+          <div className="max-h-64 overflow-y-auto rounded-xl border border-[#EAECEF]">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-[#101624] text-[11px] uppercase text-slate-400">
-                <tr className="border-b border-slate-800">
-                  <th className="px-3 py-2 font-medium">Address</th>
-                  <th className="px-3 py-2 font-medium">Entity</th>
-                  <th className="px-3 py-2 font-medium">Category</th>
-                  <th className="px-3 py-2 font-medium">Source</th>
-                  <th className="px-3 py-2 text-right font-medium">Remove</th>
+              <thead className="sticky top-0 border-b border-[#EAECEF] bg-[#F9FAFB] text-[11px] font-medium text-[#6B7280]">
+                <tr>
+                  <th className="px-3.5 py-2.5">Address</th>
+                  <th className="px-3.5 py-2.5">Entity</th>
+                  <th className="px-3.5 py-2.5">Category</th>
+                  <th className="px-3.5 py-2.5">Source</th>
+                  <th className="px-3.5 py-2.5 text-right">Remove</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-[#F3F4F6]">
                 {labels.map((lbl) => (
-                  <tr key={lbl.address} className="hover:bg-[#161F30]">
-                    <td className="px-3 py-2 font-mono-data text-[11px] text-slate-200">
+                  <tr key={lbl.address} className="hover:bg-[#FAFAFA]">
+                    <td className="px-3.5 py-2.5 font-mono-data text-[11px] text-[#111214]">
                       {shortenHash(lbl.address, 10, 8)}
                     </td>
-                    <td className="px-3 py-2 font-medium text-slate-100">
+                    <td className="px-3.5 py-2.5 font-medium text-[#111214]">
                       {lbl.entity_name}
                       {lbl.is_flagged && (
-                        <span className="ml-1.5 rounded bg-rose-500/20 px-1 py-0.5 text-[10px] text-rose-300">
+                        <span className="ml-1.5 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
                           FLAGGED
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-slate-300">{lbl.category}</td>
-                    <td className="px-3 py-2 text-[11px] text-slate-400">{lbl.source}</td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-3.5 py-2.5 text-[#4B5563]">{lbl.category}</td>
+                    <td className="px-3.5 py-2.5 text-[11px] text-[#6B7280]">{lbl.source}</td>
+                    <td className="px-3.5 py-2.5 text-right">
                       <button
                         type="button"
                         onClick={() => handleDelete(lbl.address)}
                         aria-label={`Delete label ${lbl.address}`}
-                        className="cursor-pointer rounded p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                        className="cursor-pointer rounded-lg p-1 text-[#6B7280] hover:bg-rose-50 hover:text-rose-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>

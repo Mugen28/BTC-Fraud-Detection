@@ -66,20 +66,22 @@ export function TracerDrawer({ roundTxid, pinVin, onClose }: TracerDrawerProps) 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Tracer Visualizer"
     >
-      <div className="flex h-full w-full max-w-5xl flex-col border-l border-slate-800 bg-[#090D16] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+      <div className="flex h-full w-full max-w-5xl flex-col border-l border-[#EAECEF] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#EAECEF] px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <GitFork className="h-4 w-4 text-sky-400" aria-hidden="true" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111214] text-white">
+              <GitFork className="h-4 w-4" aria-hidden="true" />
+            </div>
             <div>
-              <h3 className="text-sm font-semibold text-slate-100">
+              <h3 className="text-sm font-semibold text-[#111214]">
                 Tracer &amp; Visualizer Flow Graph
               </h3>
-              <p className="font-mono-data text-[11px] text-slate-400">
+              <p className="font-mono-data text-[11px] text-[#6B7280]">
                 Round {shortenHash(roundTxid, 14, 10)}
                 {graph?.truncated ? " · Showing top high-signal nodes" : ""}
               </p>
@@ -89,62 +91,60 @@ export function TracerDrawer({ roundTxid, pinVin, onClose }: TracerDrawerProps) 
             type="button"
             onClick={onClose}
             aria-label="Close visualizer"
-            className="cursor-pointer rounded-lg border border-slate-800 bg-[#101624] p-1.5 text-slate-300 transition-colors hover:bg-slate-800"
+            className="cursor-pointer rounded-xl border border-[#EAECEF] bg-white p-1.5 text-[#111214] transition-colors hover:bg-[#F3F4F6]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-auto p-5">
+        <div className="flex-1 overflow-auto bg-[#F7F8FA] p-6">
           {loading && (
-            <div className="flex h-64 items-center justify-center text-xs text-slate-400">
+            <div className="flex h-64 items-center justify-center text-xs text-[#6B7280]">
               Building CoinJoin flow graph...
             </div>
           )}
           {error && (
-            <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-300">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">
               {error}
             </div>
           )}
           {!loading && !error && graph && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+              <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#4B5563]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Pinned / Mixer Node
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#111214]" /> Pinned / Mixer Node
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> Close Δ AMOUNT Lead
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#059669]" /> Close Δ AMOUNT Lead
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> Flagged Source
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#DC2626]" /> Flagged Source
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-violet-400" /> Unique Amount Output
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#6D28D9]" /> Unique Amount Output
                 </span>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#101624] p-3">
+              <div className="overflow-x-auto rounded-2xl border border-[#EAECEF] bg-white p-4">
                 <svg
                   viewBox={`0 0 ${svgWidth} ${svgHeight}`}
                   className="min-w-[820px] w-full"
                   role="img"
                   aria-label="CoinJoin transaction flow graph"
                 >
-                  {/* Column headings */}
-                  <text x={colX.input} y={24} textAnchor="middle" fill="#94a3b8" fontSize="11">
+                  <text x={colX.input} y={24} textAnchor="middle" fill="#6B7280" fontSize="11" fontWeight="600">
                     DEPOSITS / ENTITIES
                   </text>
-                  <text x={colX.round} y={24} textAnchor="middle" fill="#f59e0b" fontSize="11">
+                  <text x={colX.round} y={24} textAnchor="middle" fill="#111214" fontSize="11" fontWeight="700">
                     COINJOIN MIXER
                   </text>
-                  <text x={colX.output} y={24} textAnchor="middle" fill="#94a3b8" fontSize="11">
+                  <text x={colX.output} y={24} textAnchor="middle" fill="#6B7280" fontSize="11" fontWeight="600">
                     MIXED OUTPUTS
                   </text>
-                  <text x={colX.exit} y={24} textAnchor="middle" fill="#38bdf8" fontSize="11">
+                  <text x={colX.exit} y={24} textAnchor="middle" fill="#111214" fontSize="11" fontWeight="600">
                     EXIT DESTINATIONS
                   </text>
 
-                  {/* Edges */}
                   {graph.edges.map((edge) => {
                     const s = pos.get(edge.source);
                     const t = pos.get(edge.target);
@@ -155,51 +155,55 @@ export function TracerDrawer({ roundTxid, pinVin, onClose }: TracerDrawerProps) 
                         key={edge.id}
                         d={`M ${s.x} ${s.y} C ${midX} ${s.y}, ${midX} ${t.y}, ${t.x} ${t.y}`}
                         fill="none"
-                        stroke={edge.highlight ? "#10b981" : "#334155"}
-                        strokeWidth={edge.highlight ? 2.4 : 1.1}
-                        strokeOpacity={edge.highlight ? 0.95 : 0.55}
+                        stroke={edge.highlight ? "#059669" : "#D1D5DB"}
+                        strokeWidth={edge.highlight ? 2.4 : 1.2}
+                        strokeOpacity={edge.highlight ? 0.95 : 0.75}
                       />
                     );
                   })}
 
-                  {/* Nodes */}
                   {Array.from(pos.values()).map(({ x, y, node }) => {
-                    let fill = "#1e293b";
-                    let stroke = "#475569";
-                    if (node.kind === "round") {
-                      fill = "#451a03";
-                      stroke = "#f59e0b";
-                    } else if (node.is_pinned || node.is_flagged) {
-                      fill = "#4c0519";
-                      stroke = node.is_pinned ? "#f59e0b" : "#ef4444";
+                    let fill = "#FFFFFF";
+                    let stroke = "#D1D5DB";
+                    let textMain = "#111214";
+                    let textSub = "#6B7280";
+
+                    if (node.kind === "round" || node.is_pinned) {
+                      fill = "#111214";
+                      stroke = "#111214";
+                      textMain = "#FFFFFF";
+                      textSub = "#D1D5DB";
+                    } else if (node.is_flagged) {
+                      fill = "#FEF2F2";
+                      stroke = "#DC2626";
                     } else if (node.is_close_amount) {
-                      fill = "#064e3b";
-                      stroke = "#10b981";
+                      fill = "#ECFDF5";
+                      stroke = "#059669";
                     } else if (node.is_unique_amount) {
-                      fill = "#2e1065";
-                      stroke = "#8b5cf6";
+                      fill = "#F5F3FF";
+                      stroke = "#6D28D9";
                     } else if (node.kind === "exit") {
-                      fill = "#0c4a6e";
-                      stroke = "#38bdf8";
+                      fill = "#F9FAFB";
+                      stroke = "#111214";
                     }
 
-                    const w = node.kind === "round" ? 155 : 150;
-                    const h = node.kind === "round" ? 56 : 30;
+                    const w = node.kind === "round" ? 158 : 152;
+                    const h = node.kind === "round" ? 56 : 32;
                     return (
                       <g key={node.id} transform={`translate(${x - w / 2}, ${y - h / 2})`}>
                         <rect
                           width={w}
                           height={h}
-                          rx={6}
+                          rx={8}
                           fill={fill}
                           stroke={stroke}
                           strokeWidth={1.4}
                         />
                         <text
                           x={w / 2}
-                          y={node.kind === "round" ? 23 : 13}
+                          y={node.kind === "round" ? 23 : 14}
                           textAnchor="middle"
-                          fill="#f8fafc"
+                          fill={textMain}
                           fontSize="10"
                           fontWeight="600"
                         >
@@ -207,9 +211,9 @@ export function TracerDrawer({ roundTxid, pinVin, onClose }: TracerDrawerProps) 
                         </text>
                         <text
                           x={w / 2}
-                          y={node.kind === "round" ? 41 : 24}
+                          y={node.kind === "round" ? 41 : 25}
                           textAnchor="middle"
-                          fill="#cbd5e1"
+                          fill={textSub}
                           fontSize="9"
                         >
                           {formatBtc(node.value_btc, 4)}

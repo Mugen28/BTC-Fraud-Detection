@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bitcoin Mixer Intelligence — Wasabi & Whirlpool Tracker",
+  title: "MixWatch — Bitcoin Mixer Intelligence",
   description:
-    "Arkham-inspired CoinJoin detection, flagged entity attribution, Δ AMOUNT pinning, and post-mix flow tracing.",
+    "CoinJoin forensic detection, flagged entity attribution, Δ AMOUNT pinning, and post-mix flow tracing for Wasabi and Samourai Whirlpool.",
 };
 
 export default function RootLayout({
@@ -26,8 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} dark`}>
-      <body className="min-h-screen bg-[#090D16] text-slate-50 antialiased selection:bg-amber-500/30 selection:text-amber-200">
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen bg-[#F7F8FA] text-[#111214] antialiased selection:bg-[#111214] selection:text-white">
         {children}
       </body>
     </html>

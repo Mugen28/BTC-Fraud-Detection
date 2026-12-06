@@ -1,6 +1,14 @@
 "use client";
 
-import { GitFork, Pin, PinOff, ShieldAlert, Sparkles } from "lucide-react";
+import {
+  Download,
+  Filter,
+  GitFork,
+  Pin,
+  PinOff,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
 import {
   formatBtc,
   formatDeltaAmount,
@@ -20,6 +28,42 @@ interface FlowsExplorerProps {
   onPinDeposit: (txid: string, vin: number) => void;
   onClearPin: () => void;
   onOpenTracer: (roundTxid: string, pinVin?: number | null) => void;
+  onOpenLabelsModal?: () => void;
+}
+
+function exportFlowsCsv(deposits: DepositItem[], withdrawals: WithdrawalItem[], isPinned: boolean) {
+  const headers = isPinned
+    ? ["type", "round_txid", "address", "entity", "value_btc", "anon_set", "delta_amount_btc", "delta_time_s"]
+    : ["type", "round_txid", "address", "entity", "value_btc", "timestamp"];
+
+  const rows = isPinned
+    ? withdrawals.map((w) => [
+        "withdrawal",
+        w.round_txid,
+        w.address || "",
+        w.exit_entity || "",
+        w.value_btc,
+        w.anon_set,
+        w.delta_amount_btc ?? "",
+        w.delta_time_seconds ?? "",
+      ])
+    : deposits.map((d) => [
+        "deposit",
+        d.round_txid,
+        d.address || "",
+        d.entity_name || "",
+        d.value_btc,
+        d.timestamp,
+      ]);
+
+  const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = isPinned ? "pinned-withdrawals-delta.csv" : "mixer-deposits.csv";
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export function FlowsExplorer({
@@ -32,28 +76,78 @@ export function FlowsExplorer({
   onPinDeposit,
   onClearPin,
   onOpenTracer,
+  onOpenLabelsModal,
 }: FlowsExplorerProps) {
   return (
-    <section aria-label="Pin deposit and withdrawal correlation workbench" className="space-y-3">
+    <section
+      aria-label="Pin deposit and withdrawal correlation workbench"
+      className="rounded-2xl border border-[#EAECEF] bg-white p-5"
+    >
+      {/* Toolbar header mirroring Latest Orders: Customize | Filter | Export */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-[15px] font-semibold tracking-tight text-[#111214]">
+            Pin &amp; Trace Flow Workbench
+          </h2>
+          <p className="text-xs text-[#6B7280]">
+            Pin a deposit on the left to rank candidate withdrawals by Δ AMOUNT and timing on the right.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenLabelsModal && (
+            <button
+              type="button"
+              onClick={onOpenLabelsModal}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#EAECEF] bg-white px-3 py-1.5 text-xs font-medium text-[#111214] transition-colors hover:bg-[#F7F8FA]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#111214]" strokeWidth={1.8} aria-hidden="true" />
+              <span>Customize Labels</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onToggleFlaggedOnly(!flaggedOnly)}
+            aria-pressed={flaggedOnly}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+              flaggedOnly
+                ? "border-[#111214] bg-[#111214] text-white"
+                : "border-[#EAECEF] bg-white text-[#111214] hover:bg-[#F7F8FA]"
+            }`}
+          >
+            <Filter className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+            <span>{flaggedOnly ? "Flagged Only: On" : "Filter Flagged"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => exportFlowsCsv(deposits, withdrawals, Boolean(pinnedDeposit))}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#EAECEF] bg-white px-3 py-1.5 text-xs font-medium text-[#111214] transition-colors hover:bg-[#F7F8FA]"
+          >
+            <Download className="h-3.5 w-3.5 text-[#111214]" strokeWidth={1.8} aria-hidden="true" />
+            <span>Export</span>
+          </button>
+        </div>
+      </div>
+
       {pinnedDeposit && pinnedDetails && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#111214] bg-[#111214] px-4 py-2.5 text-xs text-white">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1 rounded bg-amber-500/20 px-2 py-0.5 font-semibold text-amber-300">
+            <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-[#111214]">
               <Pin className="h-3 w-3" aria-hidden="true" />
               PINNED DEPOSIT
             </span>
-            <span className="font-mono-data text-slate-100">
+            <span className="font-mono-data text-white">
               {shortenHash(pinnedDetails.address, 10, 8)}
             </span>
             {pinnedDetails.entity_name && (
-              <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[11px] font-medium text-rose-300">
+              <span className="rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white">
                 {pinnedDetails.entity_name}
               </span>
             )}
-            <span className="font-mono-data font-semibold text-amber-300">
+            <span className="font-mono-data font-semibold text-emerald-400">
               {formatBtc(pinnedDetails.value_btc, 6)}
             </span>
-            <span className="text-slate-400">
+            <span className="text-zinc-400">
               Round {shortenHash(pinnedDetails.round_txid, 8, 6)} · {formatTimestamp(pinnedDetails.timestamp)}
             </span>
           </div>
@@ -61,7 +155,7 @@ export function FlowsExplorer({
             <button
               type="button"
               onClick={() => onOpenTracer(pinnedDetails.round_txid, pinnedDetails.vin)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-medium text-sky-300 transition-colors hover:bg-sky-500/25"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-[#111214] transition-colors hover:bg-zinc-200"
             >
               <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Visualize Trace</span>
@@ -69,7 +163,7 @@ export function FlowsExplorer({
             <button
               type="button"
               onClick={onClearPin}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-700 bg-[#101624] px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-800"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-zinc-800"
             >
               <PinOff className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Unpin</span>
@@ -78,44 +172,28 @@ export function FlowsExplorer({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-2">
         {/* LEFT: DEPOSITS */}
-        <div className="rounded-xl border border-slate-800/90 bg-[#101624] p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-100">
-                Deposits (Inputs Entering Rounds)
-              </h2>
-              <p className="text-[11px] text-slate-400">
-                Click Pin on any deposit to sort candidate withdrawals by Δ AMOUNT and timing.
-              </p>
-            </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-800 bg-[#090D16] px-2.5 py-1 text-[11px] text-slate-300">
-              <input
-                type="checkbox"
-                checked={flaggedOnly}
-                onChange={(e) => onToggleFlaggedOnly(e.target.checked)}
-                className="h-3.5 w-3.5 accent-rose-500"
-              />
-              <ShieldAlert className="h-3.5 w-3.5 text-rose-400" aria-hidden="true" />
-              <span>Flagged Only</span>
-            </label>
+        <div className="min-w-0 overflow-hidden rounded-xl border border-[#EAECEF]">
+          <div className="border-b border-[#EAECEF] bg-[#F9FAFB] px-4 py-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#374151]">
+              Deposits (Inputs Entering Rounds)
+            </h3>
           </div>
-
-          <div className="max-h-[420px] overflow-x-auto overflow-y-auto">
+          <div className="max-h-[380px] overflow-x-auto overflow-y-auto">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 z-10 bg-[#101624] text-[11px] uppercase text-slate-400">
-                <tr className="border-b border-slate-800">
-                  <th className="py-2 pr-2 font-medium">Time</th>
-                  <th className="py-2 pr-2 font-medium">Source / Entity</th>
-                  <th className="py-2 pr-2 text-right font-medium">Amount</th>
-                  <th className="py-2 text-right font-medium">Action</th>
+              <thead className="sticky top-0 z-10 border-b border-[#EAECEF] bg-[#F9FAFB] text-[11px] font-medium text-[#6B7280]">
+                <tr>
+                  <th className="px-4 py-2.5">Time</th>
+                  <th className="px-3 py-2.5">Source / Entity</th>
+                  <th className="px-3 py-2.5 text-right">Amount</th>
+                  <th className="px-4 py-2.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-[#F3F4F6]">
                 {deposits.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-slate-500">
+                    <td colSpan={4} className="py-10 text-center text-[#6B7280]">
                       No matching deposits in this selection.
                     </td>
                   </tr>
@@ -127,51 +205,49 @@ export function FlowsExplorer({
                       <tr
                         key={`${dep.round_txid}-${dep.vin}`}
                         className={`transition-colors ${
-                          isPinned
-                            ? "bg-amber-500/15 ring-1 ring-inset ring-amber-500/40"
-                            : "hover:bg-[#161F30]"
+                          isPinned ? "bg-[#F3F4F6]" : "hover:bg-[#FAFAFA]"
                         }`}
                       >
-                        <td className="whitespace-nowrap py-2 pr-2 font-mono-data text-[11px] text-slate-400">
+                        <td className="whitespace-nowrap px-4 py-3 font-mono-data text-[11px] text-[#6B7280]">
                           {formatTimestamp(dep.timestamp)}
                         </td>
-                        <td className="py-2 pr-2">
+                        <td className="px-3 py-3">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono-data text-[11px] text-slate-200">
+                            <span className="font-mono-data text-[11px] font-medium text-[#111214]">
                               {shortenHash(dep.address, 8, 6)}
                             </span>
                             {dep.entity_name && (
                               <span
-                                className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                                className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                                   dep.is_flagged
-                                    ? "bg-rose-500/20 text-rose-300"
-                                    : "bg-slate-800 text-slate-300"
+                                    ? "bg-rose-50 text-rose-700 ring-1 ring-rose-200"
+                                    : "bg-[#F3F4F6] text-[#374151]"
                                 }`}
                               >
                                 {dep.entity_name}
                               </span>
                             )}
                             {dep.is_remix && (
-                              <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] text-sky-300">
+                              <span className="rounded-md bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] font-medium text-[#4B5563]">
                                 Remix
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="whitespace-nowrap py-2 pr-2 text-right font-mono-data font-medium text-slate-100">
+                        <td className="whitespace-nowrap px-3 py-3 text-right font-mono-data font-semibold text-[#111214]">
                           {formatBtc(dep.value_btc, 5)}
                         </td>
-                        <td className="whitespace-nowrap py-2 text-right">
-                          <div className="inline-flex items-center gap-1">
+                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() =>
                                 isPinned ? onClearPin() : onPinDeposit(dep.round_txid, dep.vin)
                               }
-                              className={`inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors ${
+                              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${
                                 isPinned
-                                  ? "bg-amber-500 text-slate-950"
-                                  : "border border-slate-700 bg-[#090D16] text-slate-200 hover:border-amber-500/60 hover:text-amber-300"
+                                  ? "bg-[#111214] text-white"
+                                  : "border border-[#EAECEF] bg-white text-[#111214] hover:bg-[#F3F4F6]"
                               }`}
                             >
                               <Pin className="h-3 w-3" aria-hidden="true" />
@@ -182,7 +258,7 @@ export function FlowsExplorer({
                               onClick={() => onOpenTracer(dep.round_txid, dep.vin)}
                               title="Open Tracer Visualizer"
                               aria-label="Open Tracer Visualizer"
-                              className="cursor-pointer rounded border border-slate-700 bg-[#090D16] p-1 text-slate-300 transition-colors hover:border-sky-500/60 hover:text-sky-300"
+                              className="cursor-pointer rounded-lg border border-[#EAECEF] bg-white p-1.5 text-[#111214] transition-colors hover:bg-[#F3F4F6]"
                             >
                               <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -197,42 +273,34 @@ export function FlowsExplorer({
           </div>
         </div>
 
-        {/* RIGHT: WITHDRAWALS (SORTED BY Δ AMOUNT WHEN PINNED) */}
-        <div className="rounded-xl border border-slate-800/90 bg-[#101624] p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-100">
-                Withdrawals (Outputs &amp; Δ AMOUNT Leads)
-              </h2>
-              <p className="text-[11px] text-slate-400">
-                {pinnedDeposit
-                  ? "Sorted by amount closeness (green Δ AMOUNT) and timing proximity."
-                  : "Shows CoinJoin outputs, anonymity set size, and post-mix exit labels."}
-              </p>
-            </div>
+        {/* RIGHT: WITHDRAWALS */}
+        <div className="min-w-0 overflow-hidden rounded-xl border border-[#EAECEF]">
+          <div className="border-b border-[#EAECEF] bg-[#F9FAFB] px-4 py-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#374151]">
+              Withdrawals {pinnedDeposit ? "(Sorted by Δ AMOUNT & Time)" : "(Outputs & Exits)"}
+            </h3>
           </div>
-
-          <div className="max-h-[420px] overflow-x-auto overflow-y-auto">
+          <div className="max-h-[380px] overflow-x-auto overflow-y-auto">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 z-10 bg-[#101624] text-[11px] uppercase text-slate-400">
-                <tr className="border-b border-slate-800">
-                  <th className="py-2 pr-2 font-medium">Output / Exit</th>
-                  <th className="py-2 pr-2 text-right font-medium">Amount</th>
-                  <th className="py-2 pr-2 text-right font-medium">Anon Set</th>
+              <thead className="sticky top-0 z-10 border-b border-[#EAECEF] bg-[#F9FAFB] text-[11px] font-medium text-[#6B7280]">
+                <tr>
+                  <th className="px-4 py-2.5">Output / Exit</th>
+                  <th className="px-3 py-2.5 text-right">Amount</th>
+                  <th className="px-3 py-2.5 text-right">Anon</th>
                   {pinnedDeposit ? (
                     <>
-                      <th className="py-2 pr-2 text-right font-medium">Δ AMOUNT</th>
-                      <th className="py-2 text-right font-medium">Δ TIME</th>
+                      <th className="px-3 py-2.5 text-right">Δ AMOUNT</th>
+                      <th className="px-4 py-2.5 text-right">Δ TIME</th>
                     </>
                   ) : (
-                    <th className="py-2 text-right font-medium">Status</th>
+                    <th className="px-4 py-2.5 text-right">Status</th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-[#F3F4F6]">
                 {withdrawals.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-slate-500">
+                    <td colSpan={5} className="py-10 text-center text-[#6B7280]">
                       No withdrawal outputs indexed for this selection.
                     </td>
                   </tr>
@@ -240,66 +308,66 @@ export function FlowsExplorer({
                   withdrawals.map((w) => (
                     <tr
                       key={`${w.round_txid}-${w.vout}`}
-                      className={`transition-colors hover:bg-[#161F30] ${
-                        w.is_close_amount ? "bg-emerald-500/[0.06]" : ""
+                      className={`transition-colors hover:bg-[#FAFAFA] ${
+                        w.is_close_amount ? "bg-emerald-50/40" : ""
                       }`}
                     >
-                      <td className="py-2 pr-2">
+                      <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-mono-data text-[11px] text-slate-200">
+                          <span className="font-mono-data text-[11px] font-medium text-[#111214]">
                             {shortenHash(w.address, 8, 6)}
                           </span>
                           {w.is_unique_amount && (
                             <span
-                              className="inline-flex items-center gap-0.5 rounded bg-violet-500/20 px-1.5 py-0.5 text-[10px] font-medium text-violet-300"
-                              title="Unique output amount in this round (high traceability)"
+                              className="inline-flex items-center gap-1 rounded-md border border-[#EAECEF] bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] font-semibold text-[#111214]"
+                              title="Unique output amount in this round"
                             >
                               <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
                               Unique
                             </span>
                           )}
                           {w.exit_entity && (
-                            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                            <span className="rounded-md bg-[#111214] px-1.5 py-0.5 text-[10px] font-medium text-white">
                               → {w.exit_entity}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap py-2 pr-2 text-right font-mono-data font-medium text-slate-100">
+                      <td className="whitespace-nowrap px-3 py-3 text-right font-mono-data font-semibold text-[#111214]">
                         {formatBtc(w.value_btc, 5)}
                       </td>
-                      <td className="whitespace-nowrap py-2 pr-2 text-right font-mono-data text-slate-300">
+                      <td className="whitespace-nowrap px-3 py-3 text-right font-mono-data text-[#6B7280]">
                         {w.anon_set}x
                       </td>
                       {pinnedDeposit ? (
                         <>
-                          <td className="whitespace-nowrap py-2 pr-2 text-right font-mono-data">
+                          <td className="whitespace-nowrap px-3 py-3 text-right font-mono-data">
                             <span
-                              className={`inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${
+                              className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                                 w.is_close_amount
-                                  ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40"
-                                  : "text-slate-400"
+                                  ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
+                                  : "text-[#6B7280]"
                               }`}
                             >
                               {formatDeltaAmount(w.delta_amount_signed_sats, w.delta_amount_pct)}
                             </span>
                           </td>
-                          <td className="whitespace-nowrap py-2 text-right font-mono-data text-[11px] text-slate-400">
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono-data text-[11px] text-[#6B7280]">
                             {w.same_round ? (
-                              <span className="text-sky-300">Same round</span>
+                              <span className="font-semibold text-[#111214]">Same round</span>
                             ) : (
                               formatDeltaDuration(w.delta_time_seconds)
                             )}
                           </td>
                         </>
                       ) : (
-                        <td className="whitespace-nowrap py-2 text-right font-mono-data text-[11px]">
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono-data text-[11px]">
                           {w.is_spent ? (
-                            <span className="text-slate-300">
+                            <span className="text-[#4B5563]">
                               Spent {w.exit_address ? `(${shortenHash(w.exit_address, 5, 4)})` : ""}
                             </span>
                           ) : (
-                            <span className="text-emerald-400">Unspent</span>
+                            <span className="font-medium text-emerald-600">Unspent</span>
                           )}
                         </td>
                       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as echarts from "echarts";
 import { RotateCcw } from "lucide-react";
 import type { ChartPoint } from "@/lib/types";
@@ -13,6 +13,42 @@ interface MixerChartsProps {
   onRangeSelect: (startTs: number | null, endTs: number | null) => void;
 }
 
+function padContinuousBuckets(series: ChartPoint[], bucket: "hour" | "day"): ChartPoint[] {
+  if (series.length === 0) return [];
+  const step = bucket === "hour" ? 3600 : 86400;
+  const byTs = new Map<number, ChartPoint>();
+  for (const pt of series) {
+    byTs.set(pt.bucket_ts, pt);
+  }
+  const minTs = Math.min(...series.map((s) => s.bucket_ts));
+  const maxTs = Math.max(...series.map((s) => s.bucket_ts));
+
+  // Ensure at least 8 continuous buckets so sparse mainnet windows still form a clear curve
+  const spanBuckets = Math.round((maxTs - minTs) / step) + 1;
+  const startTs = spanBuckets < 8 ? maxTs - 7 * step : minTs;
+
+  const filled: ChartPoint[] = [];
+  let runningMixed = 0;
+  for (let ts = startTs; ts <= maxTs; ts += step) {
+    const existing = byTs.get(ts);
+    if (existing) {
+      runningMixed = existing.cumulative_mixed_btc;
+      filled.push(existing);
+    } else {
+      filled.push({
+        bucket_ts: ts,
+        rounds_count: 0,
+        volume_in_btc: 0,
+        volume_out_btc: 0,
+        mixed_coins_count: 0,
+        avg_anon_set: 0,
+        cumulative_mixed_btc: runningMixed,
+      });
+    }
+  }
+  return filled;
+}
+
 export function MixerCharts({
   series,
   bucket,
@@ -20,214 +56,171 @@ export function MixerCharts({
   selectedRange,
   onRangeSelect,
 }: MixerChartsProps) {
-  const volumeChartRef = useRef<HTMLDivElement | null>(null);
-  const roundsChartRef = useRef<HTMLDivElement | null>(null);
+  const chartContainerRef = useRef<HTMLDivElement | null>(null);
+  const paddedSeries = useMemo(() => padContinuousBuckets(series, bucket), [series, bucket]);
 
   useEffect(() => {
-    if (!volumeChartRef.current) return;
-    const chart = echarts.init(volumeChartRef.current);
+    const el = chartContainerRef.current;
+    if (!el || paddedSeries.length === 0) return;
 
-    const labels = series.map((pt) =>
+    const chart = echarts.init(el);
+
+    const labels = paddedSeries.map((pt) =>
       new Date(pt.bucket_ts * 1000).toLocaleString("en-US", {
         month: "short",
         day: "2-digit",
-        hour: bucket === "hour" ? "2-digit" : undefined,
-        minute: bucket === "hour" ? "2-digit" : undefined,
-        hour12: false,
+        ...(bucket === "hour" ? { hour: "2-digit", minute: "2-digit", hour12: false } : {}),
       }),
     );
 
     chart.setOption({
       backgroundColor: "transparent",
+      animationDuration: 450,
       tooltip: {
         trigger: "axis",
-        backgroundColor: "#0f172a",
-        borderColor: "#334155",
-        textStyle: { color: "#f8fafc", fontSize: 11 },
-      },
-      legend: {
-        data: ["Volume In (BTC)", "Volume Out (BTC)", "Cumulative Mixed (BTC)"],
-        textStyle: { color: "#94a3b8", fontSize: 11 },
-        top: 0,
-      },
-      toolbox: {
-        show: true,
-        right: 12,
-        feature: {
-          brush: { type: ["lineX", "clear"] },
+        backgroundColor: "#FFFFFF",
+        borderColor: "#E5E7EB",
+        borderWidth: 1,
+        padding: [10, 14],
+        extraCssText: "box-shadow: 0 10px 25px rgba(17, 18, 20, 0.08); border-radius: 12px;",
+        textStyle: { color: "#111214", fontSize: 12, fontFamily: "Inter, sans-serif" },
+        axisPointer: {
+          type: "line",
+          lineStyle: { color: "#D1D5DB", width: 1, type: "dashed" },
         },
-        iconStyle: { borderColor: "#94a3b8" },
-      },
-      brush: {
-        xAxisIndex: 0,
-        brushStyle: {
-          borderWidth: 1,
-          color: "rgba(245, 158, 11, 0.18)",
-          borderColor: "rgba(245, 158, 11, 0.8)",
+        formatter: (params: unknown) => {
+          const items = Array.isArray(params) ? params : [];
+          if (items.length === 0) return "";
+          const idx = (items[0] as { dataIndex?: number }).dataIndex ?? 0;
+          const pt = paddedSeries[idx];
+          const label = labels[idx] ?? "";
+          const inVal = pt ? pt.volume_in_btc.toFixed(4) : "0.0000";
+          const outVal = pt ? pt.volume_out_btc.toFixed(4) : "0.0000";
+          const rounds = pt ? pt.rounds_count : 0;
+          return `
+            <div style="min-width:155px">
+              <div style="font-size:11px;font-weight:600;color:#111214;margin-bottom:6px">${label}</div>
+              <div style="display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#4B5563;margin-bottom:3px">
+                <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#6D28D9;margin-right:6px"></span>Volume In</span>
+                <strong style="color:#111214;font-family:monospace">${inVal} BTC</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#4B5563;margin-bottom:4px">
+                <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#0284C7;margin-right:6px"></span>Volume Out</span>
+                <strong style="color:#111214;font-family:monospace">${outVal} BTC</strong>
+              </div>
+              <div style="border-top:1px solid #F3F4F6;padding-top:4px;margin-top:4px;font-size:10px;color:#6B7280">
+                ${rounds} round${rounds === 1 ? "" : "s"} detected · Click point to filter
+              </div>
+            </div>
+          `;
         },
       },
-      grid: { left: 48, right: 54, top: 34, bottom: 26 },
+      grid: { left: 52, right: 18, top: 18, bottom: 32 },
       xAxis: {
         type: "category",
+        boundaryGap: false,
         data: labels,
-        axisLine: { lineStyle: { color: "#334155" } },
-        axisLabel: { color: "#94a3b8", fontSize: 10 },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: {
+          color: "#9CA3AF",
+          fontSize: 11,
+          margin: 12,
+        },
       },
-      yAxis: [
-        {
-          type: "value",
-          name: "Flow BTC",
-          nameTextStyle: { color: "#64748b", fontSize: 10 },
-          splitLine: { lineStyle: { color: "#1e293b" } },
-          axisLabel: { color: "#94a3b8", fontSize: 10 },
+      yAxis: {
+        type: "value",
+        min: 0,
+        splitNumber: 4,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: {
+          lineStyle: { color: "#F1F5F9", type: "dashed" },
         },
-        {
-          type: "value",
-          name: "Cumulative",
-          nameTextStyle: { color: "#64748b", fontSize: 10 },
-          splitLine: { show: false },
-          axisLabel: { color: "#94a3b8", fontSize: 10 },
+        axisLabel: {
+          color: "#9CA3AF",
+          fontSize: 11,
+          formatter: (v: number) => `${v} BTC`,
         },
-      ],
+      },
       series: [
         {
-          name: "Volume In (BTC)",
-          type: "bar",
-          data: series.map((s) => s.volume_in_btc),
-          itemStyle: { color: "#38bdf8", borderRadius: [2, 2, 0, 0] },
-        },
-        {
-          name: "Volume Out (BTC)",
-          type: "bar",
-          data: series.map((s) => s.volume_out_btc),
-          itemStyle: { color: "#10b981", borderRadius: [2, 2, 0, 0] },
-        },
-        {
-          name: "Cumulative Mixed (BTC)",
+          name: "Volume In",
           type: "line",
-          yAxisIndex: 1,
-          smooth: true,
+          smooth: 0.28,
+          smoothMonotone: "x",
           showSymbol: false,
-          data: series.map((s) => s.cumulative_mixed_btc),
-          lineStyle: { color: "#f59e0b", width: 2 },
-          areaStyle: { color: "rgba(245, 158, 11, 0.12)" },
-        },
-      ],
-    });
-
-    // Enable drag-to-select brush filtering across the time range
-    chart.dispatchAction({
-      type: "takeGlobalCursor",
-      key: "brush",
-      brushOption: { brushType: "lineX", brushMode: "single" },
-    });
-
-    chart.on("brushEnd", (params: unknown) => {
-      const p = params as { areas?: Array<{ coordRange?: [number, number] }> };
-      const range = p?.areas?.[0]?.coordRange;
-      if (!range || series.length === 0) return;
-      const startIdx = Math.max(0, Math.floor(range[0]));
-      const endIdx = Math.min(series.length - 1, Math.ceil(range[1]));
-      const step = bucket === "hour" ? 3600 : 86400;
-      const startTs = series[startIdx]?.bucket_ts ?? null;
-      const endTs = series[endIdx] ? series[endIdx].bucket_ts + step : null;
-      if (startTs !== null && endTs !== null) {
-        onRangeSelect(startTs, endTs);
-      }
-    });
-
-    const handleResize = () => chart.resize();
-    window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      chart.dispose();
-    };
-  }, [series, bucket, onRangeSelect]);
-
-  useEffect(() => {
-    if (!roundsChartRef.current) return;
-    const chart = echarts.init(roundsChartRef.current);
-
-    const labels = series.map((pt) =>
-      new Date(pt.bucket_ts * 1000).toLocaleString("en-US", {
-        month: "short",
-        day: "2-digit",
-        hour: bucket === "hour" ? "2-digit" : undefined,
-        hour12: false,
-      }),
-    );
-
-    chart.setOption({
-      backgroundColor: "transparent",
-      tooltip: {
-        trigger: "axis",
-        backgroundColor: "#0f172a",
-        borderColor: "#334155",
-        textStyle: { color: "#f8fafc", fontSize: 11 },
-      },
-      legend: {
-        data: ["Rounds", "Avg Anon Set"],
-        textStyle: { color: "#94a3b8", fontSize: 11 },
-        top: 0,
-      },
-      grid: { left: 40, right: 42, top: 34, bottom: 26 },
-      xAxis: {
-        type: "category",
-        data: labels,
-        axisLine: { lineStyle: { color: "#334155" } },
-        axisLabel: { color: "#94a3b8", fontSize: 10 },
-      },
-      yAxis: [
-        {
-          type: "value",
-          splitLine: { lineStyle: { color: "#1e293b" } },
-          axisLabel: { color: "#94a3b8", fontSize: 10 },
+          symbol: "circle",
+          symbolSize: 7,
+          data: paddedSeries.map((s) => Number(s.volume_in_btc.toFixed(5))),
+          lineStyle: { color: "#6D28D9", width: 2.4 },
+          itemStyle: { color: "#6D28D9", borderColor: "#FFFFFF", borderWidth: 2 },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: "rgba(109, 40, 217, 0.14)" },
+              { offset: 1, color: "rgba(109, 40, 217, 0.0)" },
+            ]),
+          },
         },
         {
-          type: "value",
-          splitLine: { show: false },
-          axisLabel: { color: "#94a3b8", fontSize: 10 },
-        },
-      ],
-      series: [
-        {
-          name: "Rounds",
-          type: "bar",
-          data: series.map((s) => s.rounds_count),
-          itemStyle: { color: "#8b5cf6", borderRadius: [3, 3, 0, 0] },
-        },
-        {
-          name: "Avg Anon Set",
+          name: "Volume Out",
           type: "line",
-          yAxisIndex: 1,
-          smooth: true,
-          data: series.map((s) => s.avg_anon_set),
-          lineStyle: { color: "#f59e0b", width: 2 },
-          itemStyle: { color: "#f59e0b" },
+          smooth: 0.28,
+          smoothMonotone: "x",
+          showSymbol: false,
+          symbol: "circle",
+          symbolSize: 7,
+          data: paddedSeries.map((s) => Number(s.volume_out_btc.toFixed(5))),
+          lineStyle: { color: "#0284C7", width: 2.2 },
+          itemStyle: { color: "#0284C7", borderColor: "#FFFFFF", borderWidth: 2 },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: "rgba(2, 132, 199, 0.11)" },
+              { offset: 1, color: "rgba(2, 132, 199, 0.0)" },
+            ]),
+          },
         },
       ],
     });
 
-    const handleResize = () => chart.resize();
-    window.addEventListener("resize", handleResize);
+    chart.on("click", (params: { dataIndex?: number }) => {
+      const idx = params.dataIndex;
+      if (idx === undefined || !paddedSeries[idx]) return;
+      const step = bucket === "hour" ? 3600 : 86400;
+      const ts = paddedSeries[idx].bucket_ts;
+      onRangeSelect(ts, ts + step);
+    });
+
+    const ro = new ResizeObserver(() => {
+      chart.resize();
+    });
+    ro.observe(el);
+
     return () => {
-      window.removeEventListener("resize", handleResize);
+      ro.disconnect();
       chart.dispose();
     };
-  }, [series, bucket]);
+  }, [paddedSeries, bucket, onRangeSelect]);
 
   const hasRange = selectedRange.startTs !== null || selectedRange.endTs !== null;
 
   return (
-    <section className="rounded-xl border border-slate-800/90 bg-[#101624] p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-slate-100">
-            Mixer Volume, Cumulative Liquidity &amp; Rounds Timeline
+    <div className="flex h-full min-w-0 flex-col rounded-2xl border border-[#EAECEF] bg-white p-4 sm:p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-4">
+          <h2 className="text-[15px] font-semibold tracking-tight text-[#111214]">
+            Mixer Flow Overtime
           </h2>
-          <p className="text-[11px] text-slate-400">
-            Drag horizontally on the left chart to filter deposits, withdrawals, and rounds to a time window.
-          </p>
+          <div className="flex items-center gap-3 text-xs text-[#6B7280]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#6D28D9]" />
+              Volume In
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#0284C7]" />
+              Volume Out
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -235,39 +228,43 @@ export function MixerCharts({
             <button
               type="button"
               onClick={() => onRangeSelect(null, null)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-300 transition-colors hover:bg-amber-500/20"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#EAECEF] bg-[#F7F8FA] px-2.5 py-1 text-[11px] font-medium text-[#111214] transition-colors hover:bg-[#EAECEF]"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              <span>Reset Time Filter</span>
+              <span>Reset</span>
             </button>
           )}
-          <div className="flex rounded-lg border border-slate-800 bg-[#090D16] p-0.5">
-            {(["hour", "day"] as const).map((b) => (
+          <div className="flex rounded-xl border border-[#EAECEF] bg-[#F7F8FA] p-0.5">
+            {(
+              [
+                { id: "hour", label: "Hourly" },
+                { id: "day", label: "Daily" },
+              ] as const
+            ).map((opt) => (
               <button
-                key={b}
+                key={opt.id}
                 type="button"
-                onClick={() => onBucketChange(b)}
-                className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition-colors ${
-                  bucket === b ? "bg-slate-800 text-slate-100" : "text-slate-400 hover:text-slate-200"
+                onClick={() => onBucketChange(opt.id)}
+                className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  bucket === opt.id
+                    ? "bg-[#111214] text-white"
+                    : "text-[#6B7280] hover:text-[#111214]"
                 }`}
               >
-                {b}ly
+                {opt.label}
               </button>
             ))}
           </div>
         </div>
       </div>
 
-      {series.length === 0 ? (
-        <div className="flex h-52 items-center justify-center rounded-lg border border-dashed border-slate-800 text-xs text-slate-500">
-          No mixing rounds indexed in this window yet — waiting for live blocks or click Sync Live.
+      {paddedSeries.length === 0 ? (
+        <div className="flex h-[260px] items-center justify-center rounded-xl border border-dashed border-[#E5E7EB] bg-[#FAFAFA] text-xs text-[#6B7280]">
+          No mixing rounds indexed in this window yet — click Sync Live Now to scan mainnet blocks.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div ref={volumeChartRef} className="h-56 w-full lg:col-span-2" />
-          <div ref={roundsChartRef} className="h-56 w-full" />
-        </div>
+        <div ref={chartContainerRef} className="h-[260px] w-full" />
       )}
-    </section>
+    </div>
   );
 }

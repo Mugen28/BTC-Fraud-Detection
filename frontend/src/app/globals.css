@@ -1,17 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #090d16;
-  --bg-panel: #101624;
-  --bg-elevated: #161f30;
-  --border-hairline: #1e293b;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --accent-amber: #f59e0b;
-  --accent-cyan: #38bdf8;
-  --accent-emerald: #10b981;
-  --accent-crimson: #ef4444;
-  --accent-violet: #8b5cf6;
+  --bg-canvas: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f4f6;
+  --border-hairline: #eaecef;
+  --text-primary: #111214;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
 }
 
 * {
@@ -46,21 +42,20 @@ body {
   }
 }
 
-/* Custom sleek dark scrollbars for dense intelligence tables */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: #f7f8fa;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #273244;
+  background: #d1d5db;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b4b63;
+  background: #9ca3af;
 }
