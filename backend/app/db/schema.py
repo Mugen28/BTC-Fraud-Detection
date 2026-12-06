@@ -104,6 +104,20 @@ CREATE TABLE IF NOT EXISTS mixer_candidates (
 CREATE INDEX IF NOT EXISTS idx_candidates_ts ON mixer_candidates (timestamp DESC);
 CREATE INDEX IF NOT EXISTS idx_candidates_fee_sink ON mixer_candidates (fee_sink_address);
 
+CREATE TABLE IF NOT EXISTS postmix_consolidations (
+    spend_txid TEXT PRIMARY KEY,
+    mixer_type TEXT NOT NULL,
+    block_height INTEGER NOT NULL,
+    timestamp INTEGER NOT NULL,
+    consolidated_input_count INTEGER NOT NULL,
+    round_txids_json TEXT NOT NULL,
+    total_sats INTEGER NOT NULL,
+    destination_address TEXT,
+    detected_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_consolidations_mixer_ts ON postmix_consolidations (mixer_type, timestamp DESC);
+
 CREATE TABLE IF NOT EXISTS sync_meta (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,

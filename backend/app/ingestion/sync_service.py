@@ -98,6 +98,10 @@ class SyncService:
             cioh_added = await self.clusterer.expand_block(block, coinjoin_txids)
 
         spent_updated = await self.repo.mark_spent_inputs_from_block_txs(block.txs)
+        consolidations_found = await self.repo.record_postmix_consolidations_from_txs(
+            block.txs,
+            coinjoin_txids,
+        )
         await self.repo.record_block(block.height, block.block_hash, block.timestamp, block.tx_count)
 
         return {
@@ -108,6 +112,7 @@ class SyncService:
             "candidate_rounds": candidates_found,
             "cioh_labels_added": cioh_added,
             "spent_updated": spent_updated,
+            "consolidations_detected": consolidations_found,
         }
 
     async def sync_once(self, max_blocks: int | None = None) -> dict[str, Any]:
@@ -178,6 +183,7 @@ class SyncService:
                     "wabisabi_rounds": sum(b["wabisabi_rounds"] for b in all_processed),
                     "candidate_rounds": sum(b["candidate_rounds"] for b in all_processed),
                     "cioh_labels_added": sum(b["cioh_labels_added"] for b in all_processed),
+                    "consolidations_detected": sum(b.get("consolidations_detected", 0) for b in all_processed),
                     "outspends_checked": outspends_checked,
                     "premix": premix_res,
                     "publicaml": publicaml_res,

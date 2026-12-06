@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 from pathlib import Path
 from typing import Any
@@ -230,6 +231,128 @@ class MixerRepository:
         )
         await self.conn.commit()
         return cur.rowcount
+
+    async def record_postmix_consolidations_from_txs(
+        self,
+        txs: list[NormalizedTx],
+        coinjoin_txids: set[str],
+    ) -> int:
+        """Detect non-CoinJoin txs consolidating >=2 distinct post-mix CoinJoin outputs."""
+        outpoints: list[tuple[str, int]] = []
+        tx_by_id: dict[str, NormalizedTx] = {}
+        for tx in txs:
+            if tx.is_coinbase or tx.txid in coinjoin_txids or len(tx.inputs) < 2:
+                continue
+            tx_by_id[tx.txid] = tx
+            for inp in tx.inputs:
+                if inp.prev_txid:
+                    outpoints.append((inp.prev_txid, inp.prev_vout))
+        if not outpoints:
+            return 0
+
+        # Resolve which inputs correspond to tracked CoinJoin outputs
+        matched: dict[tuple[str, int], tuple[str, int]] = {}
+        for i in range(0, len(outpoints), 150):
+            chunk = outpoints[i : i + 150]
+            cond = " OR ".join("(ro.round_txid = ? AND ro.vout = ?)" for _ in chunk)
+            params: list[Any] = []
+            for rtx, rv in chunk:
+                params.extend([rtx, rv])
+            async with self.conn.execute(
+                f"""
+                SELECT ro.round_txid, ro.vout, ro.value_sats, mr.mixer_type
+                FROM round_outputs ro
+                JOIN mixer_rounds mr ON mr.txid = ro.round_txid
+                WHERE {cond}
+                """,
+                params,
+            ) as cur:
+                for row in await cur.fetchall():
+                    matched[(str(row["round_txid"]), int(row["vout"]))] = (
+                        str(row["mixer_type"]),
+                        int(row["value_sats"]),
+                    )
+
+        if not matched:
+            return 0
+
+        now_ts = int(time.time())
+        inserts: list[tuple[Any, ...]] = []
+        for spend_txid, tx in tx_by_id.items():
+            hits = [
+                (inp.prev_txid, *matched[(inp.prev_txid, inp.prev_vout)])
+                for inp in tx.inputs
+                if (inp.prev_txid, inp.prev_vout) in matched
+            ]
+            if len(hits) < 2:
+                continue
+            round_txids = sorted({h[0] for h in hits})
+            mixer_type = hits[0][1]
+            total_sats = sum(h[2] for h in hits)
+            dest_addr = None
+            if tx.outputs:
+                best = max(tx.outputs, key=lambda o: o.value_sats)
+                dest_addr = best.address
+            inserts.append(
+                (
+                    spend_txid,
+                    mixer_type,
+                    tx.block_height,
+                    tx.timestamp,
+                    len(hits),
+                    json.dumps(round_txids),
+                    total_sats,
+                    dest_addr,
+                    now_ts,
+                )
+            )
+
+        if not inserts:
+            return 0
+
+        await self.conn.executemany(
+            """
+            INSERT INTO postmix_consolidations (
+                spend_txid, mixer_type, block_height, timestamp,
+                consolidated_input_count, round_txids_json, total_sats,
+                destination_address, detected_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(spend_txid) DO NOTHING
+            """,
+            inserts,
+        )
+        await self.conn.commit()
+        return len(inserts)
+
+    async def list_postmix_consolidations(
+        self,
+        mixer_type: str,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """List detected post-mix consolidation spends that weaken CoinJoin anonymity."""
+        async with self.conn.execute(
+            """
+            SELECT
+                pc.spend_txid, pc.mixer_type, pc.block_height, pc.timestamp,
+                pc.consolidated_input_count, pc.round_txids_json,
+                pc.total_sats, pc.destination_address, pc.detected_at,
+                al.entity_name AS destination_entity,
+                al.category AS destination_category
+            FROM postmix_consolidations pc
+            LEFT JOIN address_labels al ON al.address = pc.destination_address
+            WHERE pc.mixer_type = ?
+            ORDER BY pc.timestamp DESC
+            LIMIT ?
+            """,
+            (mixer_type, limit),
+        ) as cur:
+            rows = [dict(r) for r in await cur.fetchall()]
+            for row in rows:
+                try:
+                    row["round_txids"] = json.loads(row.pop("round_txids_json", "[]"))
+                except ValueError:
+                    row["round_txids"] = []
+            return rows
 
     async def get_unspent_outputs_for_check(self, limit: int = 100) -> list[dict[str, Any]]:
         async with self.conn.execute(

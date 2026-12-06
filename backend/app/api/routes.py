@@ -245,6 +245,20 @@ async def get_mixer_exits(mixer: MixerSlug, request: Request) -> dict[str, Any]:
     return data
 
 
+@router.get("/mixers/{mixer}/consolidations")
+async def list_mixer_consolidations(
+    mixer: MixerSlug,
+    request: Request,
+    limit: int = Query(default=100, ge=1, le=300),
+) -> dict[str, Any]:
+    """List post-mix consolidation spends linking >=2 outputs of CoinJoin rounds."""
+    repo = request.app.state.repo
+    items = await repo.list_postmix_consolidations(mixer, limit=limit)
+    for item in items:
+        item["total_btc"] = _sats_to_btc(item["total_sats"])
+    return {"items": items}
+
+
 @router.get("/tracer/{txid}")
 async def get_tracer_graph(
     txid: str,

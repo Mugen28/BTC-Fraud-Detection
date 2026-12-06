@@ -22,17 +22,55 @@ class TagPackSpec:
 
 
 CURATED_TAGPACKS: tuple[TagPackSpec, ...] = (
+    # Sanctions, Hacks, Ransomware & Darknet
+    TagPackSpec("ofac.yaml", "OFAC Sanctioned Entity", "sanction", True),
+    TagPackSpec("aidecisions_ofac.yaml", "OFAC Sanctioned Entity", "sanction", True),
+    TagPackSpec("sinbad_io.yaml", "Sinbad.io Mixer (OFAC)", "sanction", True),
+    TagPackSpec("blender_io.yaml", "Blender.io Mixer (OFAC)", "sanction", True),
     TagPackSpec("lazarus.yaml", "Lazarus Group", "sanction", True),
     TagPackSpec("lazarus2.yaml", "Lazarus Group", "sanction", True),
+    TagPackSpec("aft-alqaeda-forfeit_vc.yaml", "Terrorist Financing Forfeit", "sanction", True),
     TagPackSpec("binance_hack.yaml", "Binance Hack", "hack", True),
+    TagPackSpec("africrypt-hack.yaml", "Africrypt Hack", "hack", True),
     TagPackSpec("hydra.yaml", "Hydra Market", "darknet", True),
     TagPackSpec("hacks.yaml", "Known Hack Entity", "hack", True),
+    TagPackSpec("ransomware.yaml", "Ransomware Actor", "ransomware", True),
+    TagPackSpec("lockbit_tattoos.yaml", "LockBit Ransomware", "ransomware", True),
+    TagPackSpec("electrum_phishing.yaml", "Electrum Phishing", "scam", True),
+    TagPackSpec("sextortion_talos.yaml", "Talos Sextortion", "scam", True),
+    TagPackSpec("twitter_hack_scam.yaml", "Twitter 2020 Hack Scam", "scam", True),
+    # CoinJoin Coordinators & Research Mixer Catalogs
     TagPackSpec("wasabi_collector.yaml", "Wasabi Fee Collector", "coinjoin", False),
     TagPackSpec("samourai.yaml", "Samourai Coordinator", "coinjoin", False),
+    TagPackSpec("coinjoin_bounty.yaml", "CoinJoin Research", "coinjoin", False),
+    TagPackSpec("mixing_fc2021.yaml", "Bitcoin Mixing Service", "mixer", False),
+    # Major Exchanges & WalletExplorer Cluster Map
     TagPackSpec("exchange-wallets-binance.yaml", "Binance", "exchange", False),
     TagPackSpec("exchange-wallets-okx.yaml", "OKX", "exchange", False),
     TagPackSpec("exchange-wallets-bybit.yaml", "Bybit", "exchange", False),
     TagPackSpec("exchange-wallets-kucoin.yaml", "KuCoin", "exchange", False),
+    TagPackSpec("exchange-wallets-bitfinexcom.yaml", "Bitfinex", "exchange", False),
+    TagPackSpec("exchange-wallets-cryptocom.yaml", "Crypto.com", "exchange", False),
+    TagPackSpec("exchange-wallets-deribit.yaml", "Deribit", "exchange", False),
+    TagPackSpec("exchange-wallets-huobi.yaml", "Huobi / HTX", "exchange", False),
+    TagPackSpec("walletexplorer.yaml", "WalletExplorer Cluster", "service", False),
+)
+
+FLAGGED_TAGPACK_CATEGORIES = frozenset(
+    {
+        "sanction",
+        "sanctions",
+        "hack",
+        "heist",
+        "ransomware",
+        "darknet",
+        "darknet_market",
+        "scam",
+        "phishing",
+        "sextortion",
+        "terrorist_financing",
+        "fraud",
+    }
 )
 
 
@@ -64,6 +102,7 @@ def parse_tagpack_yaml(raw_yaml: str, spec: TagPackSpec) -> list[dict[str, Any]]
         category = str(tag.get("category") or pack_category).strip().lower()
         if spec.is_flagged:
             category = spec.default_category
+        is_flagged = spec.is_flagged or bool(tag.get("abuse")) or (category in FLAGGED_TAGPACK_CATEGORIES)
         results.append(
             {
                 "address": addr,
@@ -71,7 +110,7 @@ def parse_tagpack_yaml(raw_yaml: str, spec: TagPackSpec) -> list[dict[str, Any]]
                 "category": category,
                 "source": f"graphsense/{spec.filename}",
                 "confidence": str(tag.get("confidence") or pack_confidence),
-                "is_flagged": spec.is_flagged or bool(tag.get("abuse")),
+                "is_flagged": is_flagged,
                 "notes": doc.get("description"),
             }
         )

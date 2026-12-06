@@ -13,6 +13,7 @@ import httpx
 from app.attribution.arkm_importer import load_arkm_crawler_labels
 from app.attribution.btc_sweeper import sweep_bitcoin_hot_wallets
 from app.attribution.ofac import fetch_ofac_labels
+from app.attribution.por_sources import fetch_okx_por_labels
 from app.attribution.publicaml import (
     DEFAULT_PUBLICAML_COOLDOWN_SECONDS,
     PUBLICAML_V2_URL,
@@ -90,6 +91,14 @@ class AttributionService:
             except (httpx.HTTPError, ValueError) as exc:
                 logger.warning("GraphSense TagPacks sync failed: %s", exc)
                 stats["sources"]["tagpacks_error"] = str(exc)
+
+            try:
+                okx_por = await fetch_okx_por_labels(client)
+                all_labels.extend(okx_por)
+                stats["sources"]["okx_por"] = len(okx_por)
+            except (httpx.HTTPError, ValueError) as exc:
+                logger.warning("OKX PoR sync failed: %s", exc)
+                stats["sources"]["okx_por_error"] = str(exc)
 
         upserted = await self.repo.upsert_labels(all_labels)
         await self.repo.set_meta("last_attribution_sync_ts", str(int(time.time())))

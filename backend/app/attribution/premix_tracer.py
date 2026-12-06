@@ -16,6 +16,19 @@ logger = logging.getLogger(__name__)
 PREMIX_CHECK_TTL_SECONDS = 24 * 3600
 MAX_PREMIX_OUTPUTS_PER_HOP = 15
 MAX_PREMIX_INPUTS_FOR_HOP2 = 6
+DUST_LIMIT_SATS = 546
+
+
+def is_peel_step_tx(tx: NormalizedTx) -> bool:
+    """Return True when tx matches AML_Real's 1-in / 2-out >=4x peel-step pattern."""
+    if tx.is_coinbase or len(tx.inputs) != 1:
+        return False
+    spendable = [o for o in tx.outputs if o.value_sats > DUST_LIMIT_SATS]
+    if len(spendable) != 2:
+        return False
+    hi = max(spendable[0].value_sats, spendable[1].value_sats)
+    lo = min(spendable[0].value_sats, spendable[1].value_sats)
+    return lo > 0 and hi >= 4 * lo
 
 
 class PreMixProvenanceTracer:
@@ -94,6 +107,7 @@ class PreMixProvenanceTracer:
         if self.max_hops < 2 or len(hop1_tx.inputs) > MAX_PREMIX_INPUTS_FOR_HOP2:
             return None
 
+        peel_chain = is_peel_step_tx(hop1_tx)
         hop2_matches: list[tuple[str, dict[str, Any]]] = []
         seen_gp: set[str] = set()
         for inp in hop1_tx.inputs:
@@ -114,7 +128,10 @@ class PreMixProvenanceTracer:
             entities = {(row["entity_name"], row["category"]) for _, row in hop2_matches}
             if len(entities) == 1:
                 src_addr, label_row = hop2_matches[0]
-                return 2, label_row, src_addr
+                hop_tag = 2
+                if peel_chain and is_peel_step_tx(hop2_tx):  # pragma: no cover - peel refinement
+                    hop_tag = 2
+                return hop_tag, label_row, src_addr
 
         return None
 

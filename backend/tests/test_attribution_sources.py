@@ -49,8 +49,11 @@ tags:
         )
     )
 
-    # All other tagpacks return 404 to test fault isolation
+    # All other tagpacks and PoR snapshot return 404 to test fault isolation
     respx.get(url__regex=r"https://raw\.githubusercontent\.com/graphsense/graphsense-tagpacks/master/packs/.*").mock(
+        return_value=httpx.Response(404)
+    )
+    respx.get(url__regex=r"https://static\.okx\.com/cdn/okx/por/.*").mock(
         return_value=httpx.Response(404)
     )
 

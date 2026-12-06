@@ -81,7 +81,12 @@ Transactions not matched by `WhirlpoolDetector` or `WabiSabiDetector` are evalua
 
 ### Conservative Co-Spend Clustering (`CoSpendClusterer`)
 - Applies the **Common-Input-Ownership Heuristic (CIOH)** strictly to **non-CoinJoin** multi-input transactions (`2 <= unique_inputs <= 80`) when all flagged anchors in the transaction agree on a single flagged entity.
+- Applies a conservative **Same-Script-Family Change Candidate Heuristic** (`infer_same_family_change_output`, adapted from `AML_Real`) on non-CoinJoin `1-in / 2-out` transactions spending a known flagged address: attributes an unequal, non-reused output only when **strictly one** output matches the input's `script_type`.
 - Never propagates labels across detected CoinJoin or candidate CoinJoin transactions.
+
+### Post-Mix Consolidation & Peel-Step Patterns (`postmix_consolidations` & `is_peel_step_tx`)
+- **Post-Mix Consolidation:** `MixerRepository.record_postmix_consolidations_from_txs` flags non-CoinJoin transactions whose inputs spend `>= 2` tracked `round_outputs` together, exposing anonymity-degrading merges via `GET /api/mixers/{mixer}/consolidations`.
+- **Peel-Step Recognition:** `is_peel_step_tx` detects `1-in / 2-out` transfers with `max_out >= 4 * min_out` and `min_out > 546` sats along pre-mix chains.
 
 ### Bounded 1–2 Hop Pre-Mix Provenance Tracing (`PreMixProvenanceTracer`, `backend/app/attribution/premix_tracer.py`)
 - Threat actors rarely move coins directly (`0-hop`) from a sanctioned/hacked address straight into a CoinJoin round. `PreMixProvenanceTracer` fetches up to `1–2` upstream funding transactions (`prev_txid`) behind recent unflagged `round_inputs` via `BlockchainProvider.get_transaction`.
