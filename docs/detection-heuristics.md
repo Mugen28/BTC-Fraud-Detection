@@ -1,0 +1,69 @@
+# Detection Heuristics & Post-Mix Analysis
+
+This document specifies the exact heuristics implemented for Phase-1 target mixers (**Samourai Whirlpool** and **Wasabi CoinJoin / WabiSabi**) and post-mix tracking, informed by open-source research (`WalletWasabi`, `crocs-muni/coinjoin-analysis`, `itas-hu/dumplings`).
+
+---
+
+## 1. Samourai Whirlpool (`backend/app/detectors/whirlpool.py`)
+
+Samourai Whirlpool uses fixed-denomination pools and a strict `5-in / 5-out` CoinJoin topology.
+
+### Supported Pool Sizes (Satoshis)
+- `50_000_000` (`0.5 BTC`)
+- `5_000_000` (`0.05 BTC`)
+- `1_000_000` (`0.01 BTC`)
+- `100_000` (`0.001 BTC`)
+
+### Detection Rules
+1. **Topology:** Exactly `5` inputs and `5` outputs (`len(vin) == 5 and len(vout) == 5`), excluding coinbase transactions.
+2. **Equal Output Denomination:** All `5` outputs have the exact same value `P` matching one of the Whirlpool pool sizes.
+3. **Input Validity:** Every input has value `>= P` and `<= P + MAX_WHIRLPOOL_INPUT_BUFFER` (to cover miner fee allowances from `Tx0`, typically within `P` to `P + 150_000` sats, or up to `1.15 * P` for small pools like `0.001 BTC`).
+4. **No Output Address Reuse:** All 5 output addresses are distinct, and none appear in the input addresses.
+5. **Input Classification (`Premix` vs `Remix`):**
+   - **Remix input:** Input value equals `P` exactly (came from a prior Whirlpool mix output).
+   - **Premix input:** Input value `> P` (came from a `Tx0` premix split).
+
+### Anonymity Set
+For a standard 5-output Whirlpool mix, each output has a base round anonymity set of `5` (and grows exponentially across remix hops).
+
+---
+
+## 2. Wasabi CoinJoin / WabiSabi (`backend/app/detectors/wabisabi.py`)
+
+Wasabi 2.x (WabiSabi) uses flexible, credential-based multi-denomination CoinJoin rounds rather than a single fixed pool size.
+
+### Official WabiSabi Standard Denominations
+Derived directly from `WalletWasabi`'s `DenominationBuilder.CreateDenominations`:
+Union of `{ 2^i, 3^i, 2·3^i, 10^i, 2·10^i, 5·10^i }` satoshis within `[5_000, 100_000_000_000]`.
+
+### Detection Rules & False-Positive Guards (`crocs-muni` inspired)
+1. **Scale Threshold:** Non-coinbase transaction with at least `MIN_WABISABI_INPUTS` (default `15`, covering post-zkSNACKs coordinators) and `MIN_WABISABI_OUTPUTS` (default `20`).
+2. **Standard Denomination Ratio:** At least `65%` of outputs match the official WabiSabi standard denomination set (`DenominationBuilder` values).
+3. **Equal-Output Clustering (Anonymity Structure):** Must contain multiple repeated output amounts (`>= 3` distinct denominations appearing `>= 2` times, and at least `50%` of outputs sharing an amount with at least one other output in the same tx).
+4. **False-Positive Rejection (`crocs-muni/coinjoin-analysis`):**
+   - **Address Reuse Guard:** Reject if output address reuse ratio or input-output address overlap exceeds `15%` (exchange batch payouts often reuse change/hot wallet addresses).
+   - **OpReturn / Dust Spam Guard:** Reject if dominated by `OP_RETURN` or sub-dust outputs.
+   - **SegWit / Taproot Script Profile:** WabiSabi inputs/outputs are predominantly `P2WPKH` (`v0_p2wpkh`) or `P2TR` (`v1_p2tr`). Bonus confidence if coordinator fee pattern or known Wasabi fee collector address appears.
+
+---
+
+## 3. Post-Mix Analytics & `Δ AMOUNT` Pinning (`backend/app/detectors/analyzer.py`)
+
+### Round Metrics
+- **Output Anonymity Set (`anon_set`):** Count of outputs in the same round sharing the exact same `value_sats`.
+- **Median Anonymity Set:** Median of `anon_set` across all outputs in the round.
+- **Unique Amount Outputs (`is_unique_amount`):** Outputs with `anon_set == 1` (no other output in the round shares that value — e.g., ~2% in Wasabi rounds).
+
+### Pin Deposit & Withdrawal Ranking (`Δ AMOUNT` + `Δ TIME`)
+When an investigator pins an input deposit `(txid, vin, value_in, time_in)`:
+1. Candidate withdrawals are selected from the **same round** (exact structural candidate outputs) and optionally across **nearby rounds within a time window** (`±window_hours`, default `24h`).
+2. For each candidate withdrawal `(out_txid, vout, value_out, time_out)`:
+   - `delta_amount_sats = abs(value_out - value_in)`
+   - `delta_amount_pct = delta_amount_sats / max(value_in, 1)`
+   - `delta_time_seconds = abs(time_out - time_in)`
+   - **Match Score (lower = stronger lead):** Weighted normalized combination of `delta_amount_pct`, `delta_time_seconds`, and a bonus if the output is `is_unique_amount` or shares the exact round.
+   - **Green `Δ AMOUNT` Highlight:** Flagged `is_close_amount = True` when `delta_amount_pct <= 0.02` (within 2% of the pinned deposit, accounting for mining/coordinator fees).
+
+### Limitations
+- CoinJoin rounds intentionally break deterministic 1-to-1 links; `Δ AMOUNT` and `Δ TIME` provide probabilistic investigative leads, **not** cryptographic proof of ownership.
+- Cross-round consolidation (post-mix merges) and multi-output decomposition in WabiSabi mean a single deposit may split into multiple standard denominations whose sum approximates `value_in - fee`.

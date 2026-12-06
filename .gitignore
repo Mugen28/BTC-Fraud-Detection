@@ -31,3 +31,8 @@ coverage/
 *.log
 logs/
 data/raw/
+
+# Installed external agent skills & graphify scratch cache
+.agents/
+graphify-out/.graphify_*
+
