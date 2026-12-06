@@ -258,10 +258,10 @@
     "semantic_hash": "f8fd8282faf6a08cbb83076792397d15"
   },
   "frontend/next-env.d.ts": {
-    "mtime": 1796556606.5071583,
-    "seen": 1796558693.763214,
-    "ast_hash": "37f3fd4f68513d9bc36e96afede09648",
-    "semantic_hash": "37f3fd4f68513d9bc36e96afede09648"
+    "mtime": 1796569553.5770137,
+    "seen": 1796569697.83569,
+    "ast_hash": "ba64ff7d54714a8f64db89b1003207d8",
+    "semantic_hash": "ba64ff7d54714a8f64db89b1003207d8"
   },
   "frontend/next.config.ts": {
     "mtime": 1796556184.6653328,
@@ -306,16 +306,16 @@
     "semantic_hash": "166a26ce4265ed1175aab3efd38ff02b"
   },
   "frontend/src/app/layout.tsx": {
-    "mtime": 1796550765.464831,
-    "seen": 1796558693.763217,
-    "ast_hash": "85caff0e7d9d17bbf1a6e4188f20113a",
-    "semantic_hash": "85caff0e7d9d17bbf1a6e4188f20113a"
+    "mtime": 1796569537.0548353,
+    "seen": 1796569697.8358688,
+    "ast_hash": "12603b22af2550c32285f34e6d64ba64",
+    "semantic_hash": "12603b22af2550c32285f34e6d64ba64"
   },
   "frontend/src/app/page.tsx": {
-    "mtime": 1796552310.50798,
-    "seen": 1796558693.763218,
-    "ast_hash": "9fb550cc87341fc2d8926eafeefac4cf",
-    "semantic_hash": "9fb550cc87341fc2d8926eafeefac4cf"
+    "mtime": 1796569537.0350997,
+    "seen": 1796569697.8358688,
+    "ast_hash": "87fd24f674afa3a71db5b181bfd93e8d",
+    "semantic_hash": "87fd24f674afa3a71db5b181bfd93e8d"
   },
   "frontend/src/components/DiscoveryPanel.tsx": {
     "mtime": 1796555673.7955918,
@@ -366,10 +366,10 @@
     "semantic_hash": "bd5b4c997eca5dcb2f5875555f2fd712"
   },
   "frontend/src/components/Sidebar.tsx": {
-    "mtime": 1796555655.501691,
-    "seen": 1796558693.763222,
-    "ast_hash": "7bdb1ca19f7fe026fb47baef4404804b",
-    "semantic_hash": "7bdb1ca19f7fe026fb47baef4404804b"
+    "mtime": 1796569537.0147812,
+    "seen": 1796569697.83604,
+    "ast_hash": "f28a5bb9d0d77cec70085dcaede579d4",
+    "semantic_hash": "f28a5bb9d0d77cec70085dcaede579d4"
   },
   "frontend/src/components/TopNav.tsx": {
     "mtime": 1796551126.1394246,
@@ -538,5 +538,11 @@
     "seen": 1796558693.763235,
     "ast_hash": "3fad1a8c5330b40ac137d5abe0170a0d",
     "semantic_hash": "3fad1a8c5330b40ac137d5abe0170a0d"
+  },
+  "frontend/src/__tests__/sidebar.test.tsx": {
+    "mtime": 1796569537.06967,
+    "seen": 1796569697.835868,
+    "ast_hash": "f35a9a4bb9de32f65ad1eb72f85a7cc1",
+    "semantic_hash": "f35a9a4bb9de32f65ad1eb72f85a7cc1"
   }
 }

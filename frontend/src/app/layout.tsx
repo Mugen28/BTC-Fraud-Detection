@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: "MixWatch — Bitcoin Mixer Intelligence",
   description:
     "CoinJoin forensic detection, flagged entity attribution, Δ AMOUNT pinning, and post-mix flow tracing for Wasabi and Samourai Whirlpool.",
+  icons: {
+    icon: "/icon.svg",
+  },
 };
 
 export default function RootLayout({

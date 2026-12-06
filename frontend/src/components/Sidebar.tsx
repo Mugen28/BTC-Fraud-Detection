@@ -268,14 +268,17 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="hidden w-[248px] shrink-0 border-r border-[#EAECEF] bg-white lg:block">
-        <div className="sticky top-0 h-screen">{content}</div>
+      <aside
+        aria-label="Desktop navigation sidebar"
+        className="hidden border-r border-[#EAECEF] bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-[248px] lg:flex-col"
+      >
+        <div className="h-full overflow-y-auto">{content}</div>
       </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-black/30 backdrop-blur-xs" onClick={onCloseMobile} />
-          <aside className="relative z-10 h-full w-[260px] border-r border-[#EAECEF] bg-white shadow-xl">
+          <aside className="relative z-10 h-full w-[260px] overflow-y-auto border-r border-[#EAECEF] bg-white shadow-xl">
             {content}
           </aside>
         </div>

@@ -160,7 +160,7 @@ export default function DashboardPage() {
             : `${mixerDisplayName} Overview`;
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-[#F7F8FA] text-[#111214]">
+    <div className="flex min-h-screen w-full overflow-x-clip bg-[#F7F8FA] text-[#111214]">
       <Sidebar
         activeMixer={activeMixer}
         activeSection={activeSection}
@@ -174,7 +174,7 @@ export default function DashboardPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="flex min-w-0 max-w-full flex-1 flex-col overflow-x-hidden">
+      <div className="flex min-w-0 max-w-full flex-1 flex-col overflow-x-clip lg:pl-[248px]">
         <TopNav
           activeMixer={activeMixer}
           onSelectMixer={handleMixerChange}
