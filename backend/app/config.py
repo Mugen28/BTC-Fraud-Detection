@@ -27,9 +27,9 @@ class Settings(BaseSettings):
     database_path: str = "./data/mixer_intel.db"
 
     enable_background_sync: bool = True
-    initial_sync_blocks: int = 12
+    initial_sync_blocks: int = 3
     live_poll_interval_seconds: int = 60
-    api_request_delay_seconds: float = 0.25
+    api_request_delay_seconds: float = 0.12
     enable_utxo_spent_enrichment: bool = True
 
     enable_public_attribution_sync: bool = True
