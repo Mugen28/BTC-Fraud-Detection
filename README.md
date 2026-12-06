@@ -39,6 +39,18 @@ chmod +x run.sh
 ./run.sh --no-sync      # Start servers without triggering initial public API backfill
 ```
 
+## Explainer Motion Graphic (`video/`)
+
+A self-contained **Remotion** motion graphic (`1920×1080 @ 30fps`, 64s, 8 scenes) explaining both the backend pipeline (`BlockchainProvider`, `SyncService`, `WabiSabiDetector`, `WhirlpoolDetector`, 5 public attribution sources, `CoSpendClusterer (CIOH)`, `GenericCoinJoinCandidateDetector`) and the frontend dashboard (`Overview`, `Pin & Δ AMOUNT`, `Tracer Visualizer`, and audit timestamps) with **Persian (`dir="rtl"`, `Vazirmatn`) subtitles**.
+
+```bash
+cd video
+npm install
+npm test        # TypeScript check + subtitle bounds/RTL/no-emoji validation
+npm run studio  # Open interactive Remotion Studio preview
+npm run render  # Render MP4 to video/out/mixwatch-explainer.mp4
+```
+
 ## Configuration
 
 Copy `.env.example` to `.env` to customize settings (all defaults work out-of-the-box with zero API keys required):
