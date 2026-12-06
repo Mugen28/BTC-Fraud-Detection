@@ -1,10 +1,10 @@
 # Graph Report - bitcoin-mixer-detection  (2026-12-06)
 
 ## Corpus Check
-- Corpus is ~31,737 words - fits in a single context window. You may not need a graph.
+- Corpus is ~31,759 words - fits in a single context window. You may not need a graph.
 
 ## Summary
-- 598 nodes · 1452 edges · 33 communities (16 shown, 17 thin omitted)
+- 598 nodes · 1453 edges · 33 communities (17 shown, 16 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 115 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
@@ -64,7 +64,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (33 total, 17 thin omitted)
+## Communities (33 total, 16 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.07
@@ -114,13 +114,13 @@ Nodes (3): MixerRepository, test_attribution_syncs_ofac_ransomwhere_and_tagpacks
 Cohesion: 0.24
 Nodes (3): OutspendStatus, FakeProvider, test_sync_service_indexes_whirlpool_and_reconciles_spent()
 
-### Community 18 - "Community 18"
-Cohesion: 0.20
-Nodes (6): nextConfig, next@^15.1.3, inter, jetbrainsMono, metadata, next
+### Community 19 - "Community 19"
+Cohesion: 0.25
+Nodes (5): BACKEND_PORT, DATABASE_PATH, FRONTEND_PORT, NEXT_PUBLIC_API_URL, run.sh script
 
 ### Community 20 - "Community 20"
 Cohesion: 0.25
-Nodes (5): BACKEND_PORT, DATABASE_PATH, FRONTEND_PORT, NEXT_PUBLIC_API_URL, run.sh script
+Nodes (5): next@^15.1.3, inter, jetbrainsMono, metadata, next
 
 ### Community 21 - "Community 21"
 Cohesion: 0.29
@@ -128,17 +128,21 @@ Nodes (7): dependencies, echarts@^5.6.0, lucide-react@^0.468.0, react@^19.0.0, r
 
 ### Community 23 - "Community 23"
 Cohesion: 0.33
+Nodes (3): nextConfig, @vitejs/plugin-react@^4.3.4, @vitejs/plugin-react
+
+### Community 24 - "Community 24"
+Cohesion: 0.33
 Nodes (6): scripts, build, dev, lint, start, test
 
 ## Knowledge Gaps
 - **5 isolated node(s):** `bitcoin-mixer-intel`, `DATABASE_PATH`, `BACKEND_PORT`, `FRONTEND_PORT`, `NEXT_PUBLIC_API_URL`
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 246 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 245 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MixerRepository` connect `Community 14` to `Community 1`, `Community 2`, `Community 5`, `Community 7`, `Community 8`, `Community 10`, `Community 11`, `Community 12`, `Community 15`, `Community 16`, `Community 17`, `Community 19`, `Community 25`?**
+- **Why does `MixerRepository` connect `Community 14` to `Community 1`, `Community 2`, `Community 5`, `Community 7`, `Community 8`, `Community 10`, `Community 11`, `Community 12`, `Community 15`, `Community 16`, `Community 17`, `Community 18`, `Community 26`?**
   _High betweenness centrality (0.125) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `MixerRepository` (e.g. with `CoSpendClusterer` and `AttributionService`) actually correct?**
   _`MixerRepository` has 6 INFERRED edges - model-reasoned connections that need verification._
