@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FolderInput, Plus, RefreshCw, Sparkles, Tags, Trash2, X } from "lucide-react";
+import { Plus, Radar, RefreshCw, Sparkles, Tags, Trash2, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { shortenHash } from "@/lib/format";
 import type { AddressLabel } from "@/lib/types";
@@ -22,8 +22,7 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
   const [isFlagged, setIsFlagged] = useState(true);
   const [syncingPublic, setSyncingPublic] = useState(false);
   const [enrichingAml, setEnrichingAml] = useState(false);
-  const [importingArkm, setImportingArkm] = useState(false);
-  const [arkmDir, setArkmDir] = useState("");
+  const [sweepingExchanges, setSweepingExchanges] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const loadLabels = useCallback(async () => {
@@ -95,18 +94,18 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
     }
   };
 
-  const handleImportArkm = async () => {
-    setImportingArkm(true);
+  const handleSweepExchanges = async () => {
+    setSweepingExchanges(true);
     setStatusMsg(null);
     try {
-      const res = await api.importArkmCrawler(arkmDir.trim() || undefined);
-      setStatusMsg(`Imported ${res.saved} Bitcoin addresses from arkm crawler.`);
+      const res = await api.sweepExchanges();
+      setStatusMsg(`Swept exchange hot wallets: ${res.saved} inbound depositor BTC addresses saved.`);
       await loadLabels();
       onChanged();
     } catch (err: unknown) {
-      setStatusMsg(err instanceof Error ? err.message : "arkm crawler import failed.");
+      setStatusMsg(err instanceof Error ? err.message : "Exchange hot-wallet sweep failed.");
     } finally {
-      setImportingArkm(false);
+      setSweepingExchanges(false);
     }
   };
 
@@ -141,12 +140,22 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
           <div className="space-y-3 rounded-xl border border-[#EAECEF] bg-[#F7F8FA] p-3.5 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[#4B5563]">
-                Sources: <strong className="text-[#111214]">0xB10C OFAC</strong>,{" "}
+                Built-in Sources: <strong className="text-[#111214]">Bundled Exchange Intel</strong>,{" "}
+                <strong className="text-[#111214]">0xB10C OFAC</strong>,{" "}
                 <strong className="text-[#111214]">Ransomwhere</strong>,{" "}
                 <strong className="text-[#111214]">GraphSense</strong>,{" "}
                 <strong className="text-[#111214]">PublicAML v2</strong>.
               </p>
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSweepExchanges}
+                  disabled={sweepingExchanges}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#EAECEF] bg-white px-3 py-1.5 text-[11px] font-medium text-[#111214] hover:bg-[#F3F4F6] disabled:opacity-60"
+                >
+                  <Radar className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{sweepingExchanges ? "Sweeping..." : "Sweep Exchange Hot Wallets"}</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleEnrichPublicAml}
@@ -166,25 +175,6 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
                   <span>{syncingPublic ? "Fetching..." : "Refresh Public Lists"}</span>
                 </button>
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 border-t border-[#EAECEF] pt-2.5">
-              <input
-                type="text"
-                value={arkmDir}
-                onChange={(e) => setArkmDir(e.target.value)}
-                placeholder="Optional arkm crawler api_output path (uses ARKM_CRAWLER_OUTPUT_DIR if blank)"
-                className="min-w-[220px] flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 font-mono-data text-[11px] text-[#111214] placeholder:text-[#9CA3AF]"
-              />
-              <button
-                type="button"
-                onClick={handleImportArkm}
-                disabled={importingArkm}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#EAECEF] bg-white px-3 py-1.5 text-[11px] font-medium text-[#111214] hover:bg-[#F3F4F6] disabled:opacity-60"
-              >
-                <FolderInput className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{importingArkm ? "Importing..." : "Import arkm crawler"}</span>
-              </button>
             </div>
           </div>
 

@@ -10,7 +10,9 @@ import httpx
 import respx
 
 from app.attribution.arkm_importer import load_arkm_crawler_labels
+from app.attribution.btc_sweeper import RootHotWallet, sweep_bitcoin_hot_wallets
 from app.attribution.publicaml import enrich_addresses_via_publicaml, parse_publicaml_entity
+from app.attribution.seed_labels import load_bundled_seed_labels
 from app.attribution.service import AttributionService
 from app.db import MixerRepository
 
@@ -146,10 +148,52 @@ async def test_arkm_crawler_importer_reads_json_sqlite_and_observations(
     assert counts["unique_btc_addresses"] == 3
 
     svc = AttributionService(repo)
-    res = await svc.import_arkm_crawler_directory(tmp_path)
+    res = await svc.import_local_exports(tmp_path)
     assert res["saved"] == 3
     by_addr = await repo.get_labels_by_addresses(
         ["bc1qnobitexbtc000000000000000000", "1HackArkmObs111111111111111111111"]
     )
     assert by_addr["bc1qnobitexbtc000000000000000000"]["entity_name"] == "Nobitex"
     assert by_addr["1HackArkmObs111111111111111111111"]["is_flagged"] == 1
+
+
+def test_bundled_seed_labels_are_self_contained() -> None:
+    bundled = load_bundled_seed_labels()
+    assert len(bundled) >= 130
+    addrs = {item["address"] for item in bundled}
+    assert "bc1qgr3d2uwesguppck3mmdzk63p2n42788a87pczr" in addrs
+    assert "134r8iHv69xdT6p5qVKTsHrcUEuBVZAYak" in addrs
+
+
+@respx.mock
+async def test_btc_sweeper_extracts_inbound_and_skips_self_spend() -> None:
+    hot = "bc1qgr3d2uwesguppck3mmdzk63p2n42788a87pczr"
+    respx.get(f"https://mempool.space/api/address/{hot}/txs").mock(
+        return_value=httpx.Response(
+            200,
+            json=[
+                {
+                    "txid": "inbound_tx",
+                    "vin": [{"prevout": {"scriptpubkey_address": "bc1qdepositor1"}}],
+                    "vout": [{"scriptpubkey_address": hot, "value": 250_000}],
+                },
+                {
+                    "txid": "self_change_tx",
+                    "vin": [
+                        {"prevout": {"scriptpubkey_address": hot}},
+                        {"prevout": {"scriptpubkey_address": "bc1qco_ignored"}},
+                    ],
+                    "vout": [{"scriptpubkey_address": hot, "value": 100_000}],
+                },
+            ],
+        )
+    )
+    async with httpx.AsyncClient() as client:
+        labels, counts = await sweep_bitcoin_hot_wallets(
+            client,
+            api_base="https://mempool.space/api",
+            targets=(RootHotWallet("Nobitex.ir", hot, "exchange"),),
+        )
+    assert counts["Nobitex.ir"] == 1
+    assert len(labels) == 1
+    assert labels[0]["address"] == "bc1qdepositor1"

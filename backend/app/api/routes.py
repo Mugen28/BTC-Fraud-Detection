@@ -478,21 +478,24 @@ async def enrich_via_publicaml(
     return await attribution.enrich_unknown_round_addresses(limit=req.limit)
 
 
-@router.post("/attribution/import-arkm")
-async def import_arkm_crawler(
+@router.post("/attribution/sweep-exchanges")
+async def sweep_exchanges(request: Request) -> dict[str, Any]:
+    """Harvest inbound BTC depositor addresses flowing into curated exchange hot wallets."""
+    settings = request.app.state.settings
+    attribution = request.app.state.attribution_service
+    return await attribution.sweep_exchange_hot_wallets(api_base=settings.mempool_api_base)
+
+
+@router.post("/attribution/import-local")
+async def import_local_exports(
     request: Request,
     payload: ArkmImportRequest | None = None,
 ) -> dict[str, Any]:
-    """Import Bitcoin exchange and entity labels from an arkm crawler output directory."""
+    """Import Bitcoin entity labels from local JSON/SQLite exports inside ./data/imports."""
     settings = request.app.state.settings
     attribution = request.app.state.attribution_service
-    target_dir = (payload.directory if payload else None) or settings.arkm_crawler_output_dir
-    if not target_dir:
-        raise HTTPException(
-            status_code=400,
-            detail="Provide directory in request body or configure ARKM_CRAWLER_OUTPUT_DIR",
-        )
+    target_dir = (payload.directory if payload else None) or settings.local_imports_dir
     try:
-        return await attribution.import_arkm_crawler_directory(target_dir)
+        return await attribution.import_local_exports(target_dir)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

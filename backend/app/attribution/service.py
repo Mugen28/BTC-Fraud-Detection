@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 
 from app.attribution.arkm_importer import load_arkm_crawler_labels
+from app.attribution.btc_sweeper import sweep_bitcoin_hot_wallets
 from app.attribution.ofac import fetch_ofac_labels
 from app.attribution.publicaml import PUBLICAML_V2_URL, enrich_addresses_via_publicaml
 from app.attribution.ransomwhere import fetch_ransomwhere_labels
@@ -109,8 +110,26 @@ class AttributionService:
         saved = await self.repo.upsert_labels(labels)
         return {"status": "ok", "queried": len(addrs), "labeled": saved}
 
-    async def import_arkm_crawler_directory(self, directory: Path | str) -> dict[str, Any]:
-        """Import Bitcoin exchange and Arkham entity labels from an arkm crawler output folder."""
+    async def import_local_exports(self, directory: Path | str) -> dict[str, Any]:
+        """Import Bitcoin entity labels from local JSON/SQLite exports inside the project."""
         labels, counts = load_arkm_crawler_labels(directory)
         saved = await self.repo.upsert_labels(labels)
         return {"status": "ok", "saved": saved, "sources": counts}
+
+    async def sweep_exchange_hot_wallets(
+        self,
+        api_base: str = "https://mempool.space/api",
+    ) -> dict[str, Any]:
+        """Harvest inbound depositor BTC addresses flowing into curated exchange hot wallets."""
+        try:
+            async with httpx.AsyncClient(
+                timeout=20.0,
+                headers={"User-Agent": "bitcoin-mixer-intel/0.1"},
+            ) as client:
+                labels, per_entity = await sweep_bitcoin_hot_wallets(client, api_base=api_base)
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.warning("Exchange hot-wallet sweep failed: %s", exc)
+            return {"status": "error", "saved": 0, "error": str(exc)}
+
+        saved = await self.repo.upsert_labels(labels)
+        return {"status": "ok", "saved": saved, "entities": per_entity}

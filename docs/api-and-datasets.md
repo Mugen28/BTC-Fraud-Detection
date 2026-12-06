@@ -10,7 +10,8 @@
 | **Ransomwhere** | Ransomware BTC addresses | `https://api.ransomwhe.re/export` | Public crowdsourced ransomware tracker |
 | **GraphSense TagPacks** | Hacks, darknet, mixers, exchanges | `https://github.com/graphsense/graphsense-tagpacks` | Curated YAML packs (`lazarus.yaml`, `binance_hack.yaml`, `hydra.yaml`, `wasabi_collector.yaml`, `samourai.yaml`, `exchange-wallets-*.yaml`) |
 | **PublicAML v2** | Keyless BTC AML & brand enrichment | `https://intelapi.publicaml.org/v2/enrich` | Free, keyless REST API returning `axes.legal_status`, `axes.actor`, `axes.business` (`cex`, `mixer`), and risk scores |
-| **arkm crawler Exports** | Local exchange & Arkham BTC labels | `ARKM_CRAWLER_OUTPUT_DIR` | Imports `iranian_exchanges_all_wallets.json`, `iranian_exchanges_hot_wallets.json`, `crawler_backup.db`, and saved Arkham JSON observations |
+| **Bundled Exchange Intel** | Self-contained curated BTC entity dataset | `backend/app/attribution/data/known_btc_entities.json` | 130+ verified BTC addresses (Nobitex.ir, Bitbargain, ChangeNOW, OKX, BitMEX, CoinEx, Poolin, etc.) seeded offline |
+| **BTC Hot-Wallet Sweeper** | Live inbound depositor harvester | `backend/app/attribution/btc_sweeper.py` | Discovers user deposit/sweep BTC wallets feeding curated exchange hot wallets via Mempool/Esplora |
 
 ### Rate Limit & Offline Resilience
 - Attribution syncers run asynchronously with timeout & error isolation. If an external source is temporarily unreachable, existing cached labels in SQLite plus built-in seed labels continue serving requests without interruption.
@@ -39,4 +40,5 @@ All endpoints return JSON. Interactive OpenAPI docs are available at `/docs`.
 | `GET` | `/api/discovery/candidates` | List emerging/new CoinJoin candidates outside Wasabi & Whirlpool rules |
 | `GET` | `/api/discovery/coordinators` | List recurring fee-sink addresses indicating potential new mixer coordinators |
 | `POST` | `/api/attribution/enrich-publicaml` | Query keyless PublicAML v2 for unlabeled addresses seen in rounds |
-| `POST` | `/api/attribution/import-arkm` | Import Bitcoin wallet & entity labels from an `arkm crawler` output directory |
+| `POST` | `/api/attribution/sweep-exchanges` | Harvest inbound BTC depositor wallets flowing into curated exchange hot wallets |
+| `POST` | `/api/attribution/import-local` | Import optional JSON/SQLite label exports from `./data/imports` |

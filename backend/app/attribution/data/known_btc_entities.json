@@ -1,0 +1,1172 @@
+[
+  {
+    "address": "bc1qgr3d2uwesguppck3mmdzk63p2n42788a87pczr",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet"
+  },
+  {
+    "address": "bc1qce8pgxw6zqzsnxlsy3cjrrk7l6ddc7tm9fjjm9",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet"
+  },
+  {
+    "address": "bc1qhh0lf8pg45qxcfxqq7rm5hlswtudlfhzpy7hpy",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1q0m3fld4q689s4gmx5cplddsq6u8qdsjek700lq",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qjtkdthxg9faee9nlctxxs843qaqmcs3lm7pyrc",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qkjy0suy32k4hj725w38w2g8j6rl5935239dh7a",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qfsskrkt3nusgw73qeuxlxzhdadfugehs6dmuv6",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1q6r07usdjn52n9q3cc38ckt93ppr3fwcs8pce54",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qnsmhdcc7kha65d3euddkqt6g54n4xx39nk2n74",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1q7gpvjnugf0erqcl83022d6xavdm86ghjjkggar",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qla0rhn8flhpgqa9uc53h46xakn9rh9agkdtz33",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qrdyp2qhlr8fhucx3rdf700c8sze7r5y77ulyj2",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qje2ktgasuv6xfx00y695hxy2y8gm6mktmrdq3w",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1q50pgpxh863zc5rz8tn3kku9mp56e9t0tm3g087",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1q96gv3pzfsgetk9mv5rvpx8u62v0pqdrv6ec9c2",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qfhgz4dafczhqaz4g9mlnv3wu08amq3y2vjtf9l",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1q8yzhpncvt8wv0wush8pyyk6rgaxzypqs4evfq0",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qam95l9swf6task8n9x4n3424y6lvu9j7d3klnx",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qmm4quz9698q6fn0lrjlcxky5dxm798lzxm5eaw",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qefhl3f2eh6met6ar9mwtw4gfzyn97z79s070wm",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qy2yqmge9c5pdquwxp6j6xrr4zxut9qgw79g39v",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qrq57074t3act4ctdctn0q4dxf08tu8wqxjf8ed",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qs7e6kdf4h27n8mjcc2rg38fsgn50fq6aan0taz",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1q92th92q6qjstx6ugzsse52xt0tq5v6dfrsw32d",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qcjm8svcqtv2esh3qreslzltmxwk8amj4yysvmt",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qurtd4sx42ch8m6m09gjls8muj5z6all0fspva8",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qc0360kdq06y4rsm6h05c2vk2rr8764f3ydnemr",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1q7xdg4fkeudwmj0lunlvp4ugvezzqkckv0a722c",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1q63td6xjkmaa6pnmpjhemhnczzfnleypwgg94sf",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qyeka6pn8l5kfdylgjsg5wzv098ztu9mmr2gq7a",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qwy3vdd06vx32heu3pnkrsgqzk6ly7utp8mj2jg",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qgcmu4mu8u65zhexe6ne4p39puahraaupm92pmu",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1qnl220xchz7jsjrpkquf40kut5a0ar2rtkwq5l9",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "bc1q40zhe68jx0urcq9lmd95wcdcv2wz09u2dz9hpl",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Hot Wallet / Deposit"
+  },
+  {
+    "address": "1PbeYK7FonjVmgWxf4ieKmvwtomZR1K1Qu",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "32mdgooSki5zThiwX4Xe8Zh9TuAAGmeJzq",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "34Scd9MLEcdKoDFAqhnpRoQ3xVQDy9PxeD",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qfnm2fz0vvtqmj0vj6l45f5wy6ggtvtt3lajlv0",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "35f1YCmCkAkdDczxvv4Pqio6toneknUkf3",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "37cvJEMrF6ERDiCv2Ye2zfHcFzH5z3SrrN",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "36nBswZik7rDQzKTxBFcrW6U8oYnHV5NhF",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3JyaunkXH2nehN9bxHKVKcDDwDzZzNS3e8",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qelz7xuq6ehns9yd3ps7rwm3k5tenqscxdascyd",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1q53lnzv48fyr5w06cu9qnv98g0thjc0mv89w663",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "36DYUTUh55WbeA3Sr12tUEFGma8hHYR6To",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3ESD5G3XwtXXGaWPDokkdSTQ4mUp63U9jW",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3FUXMXwM98rZFewyjW4qFB83YydfmGEDR4",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3Ge5PJLgLL7td9Ap11Eyk3aLRTQ4ZAh8U4",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qysgj0stqdzaj9rkp89rtqmrdgad4lvxeuez0a9",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3BvFXFaVqMh9ApjNd3tVdsRwWD8W77EbfH",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qz7zr4czc2ty3y2qrmmxutdmkewuwjctn735anl",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qpr0ppqq8gfllaxmlht64kmmasdc6kwu3nru66j",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "36jbJu43Mr1sqvoV9GK6MMSSHHK62Vqjry",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "39VNwUQi8eZeugqM4PRsAYGd9cNRUVQMoe",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1ql4wyugjy7ct8h42tk7sdshyx39329p563q7lfd",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "33AQZqxDmsb4SCMDAXhRCVkv2b6UQMckVs",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3EZUogS7sicBvCJEBovbtQy3prdn1n8JJP",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qm2ykja3ksaa82prx8z6zehq7l3j3w0p4snse4v",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1q3dt6cwy0qvz0zp7w9mcmgdcq0zlng5svec8gyk",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qp75em6k9nx42vdg7mscqy72d2fcdsp3z2jgxx5",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3PJZMRLfJ28W9rjCPDmVB4tYLby5RDJ5Dd",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "31wEUL8xXre8AfSthJARvqQ8tFvZhmNBum",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qz89r2hpdyawdce9fr59jtzyjlxcawlfrrx270m",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qxga3kds099x66q8mcqj95t095h9gdxpdrn9h28",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1q8fwvmk9ys35txeks5xqymk2n85acpry7dyjewd",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3J7Rv3BuDkUQo22SPsJDPaD8k4wWbSMRMh",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "323gCdbbLyi3Wm3KDG8VC4Z3RcCUENyhJ7",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3KGLvubTZcozSfCEhKzX4vJSyPxZn2smF8",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1q8xamf2wyz8y6llrq9ggmcwuw8nxt844e0e8x7v",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3P9kgYBMF9yQFLU3rXivzd6vgKp1KrRq92",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qws4d7qlp5gcymzc5st8undnpxapswythduh432",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "39hH7WT44KyQ1hJfmwHuTFnJwaH93YhLKz",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "35dpwdSoVLZnd39PLkFmZ5ABpMP7Kw51G1",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3MsnjixhDWd9M9ppg5iLtND72YZV3nr9kN",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "34CRFnhWsev9yDvygAkKRt7utEGBVg819d",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "33DHihd8YS1VkHUfpwahafQkzHEHxVXvQ3",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3PFxRPQPVyiikwiWX9rjyEU1AEsbPuFYEf",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3BkKUiu9cpV2xLsBFMaPMcpVmze1dvhQpH",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "32TvzSY598T7mpTfRamPP9uwJ2wRCCKyvs",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qt2f0wcfplwgjn4w6ft5v3ej2su7mwcnj2t8m68",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3K21wjKJ8EdraAvTyQojjzohWqxG2ReYyp",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qjkty9qu5er6qr4kx7rksawnueda6va8gw5dn5c",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "35F2AtkgK74VD9rmmBGnAQBprhCTkMXZ6e",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3BdJbpvj4xqx4YSrV6JoQkpcSSi1U9W29p",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3AHz2rVibCvmyaVPVDSdUfN5DfWqZhkzii",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "38j8QMhYqjeHgHxJcPAERzE4RDJv16GPDK",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qlygzqwv6czsqa63nt6769mtkhu54scwrg59evp",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "3JRWEmvjJuDCqw741rRB1pNApT6QWqUAgx",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1qde7ea4gzr9hpm6aerjm6w754u4t83d4smgw7gd",
+    "entity_name": "Bitbargain",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Exchange Active Wallet"
+  },
+  {
+    "address": "bc1q8v7yw3ftthxxlm87f2yskv3g6dqedlu5qtgqdz",
+    "entity_name": "Nobitex.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Imported from arkm crawler crawler_backup.db"
+  },
+  {
+    "address": "3CFGZkMcSqz3ZkSfWV1ekiwkbQC8SuyXJq",
+    "entity_name": "BitGo",
+    "category": "custodian",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "3BATyV4tFDP2vZyc9WRsTS5QZt8xhd7PTM",
+    "entity_name": "BitGo",
+    "category": "custodian",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "3LA7BY6b3zVkb8kFGyPrXnaYqfYUkLPUEv",
+    "entity_name": "BitGo",
+    "category": "custodian",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "38uCc3DdpJMxvvHHgrMqzA2LcfEWEcEjU3",
+    "entity_name": "BitGo",
+    "category": "custodian",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "17kb7c9ndg7ioSuzMWEHWECdEVUegNkcGc",
+    "entity_name": "Bitcoin Trade",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "39H1bAjRinsavmKURJaXkhJk3ngovhTfv5",
+    "entity_name": "Bitkub",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "bc1ql26z8vf29ufamvs8mhjndk93sdegsk03clpuh8",
+    "entity_name": "BitMEX",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "bc1q8vhpznh3l8jrzxl6z02p9ukyg7e32vys6e3hr6",
+    "entity_name": "BitMEX",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "bc1qx2x5cqhymfcnjtg902ky6u5t5htmt7fvqztdsm028hkrvxcl4t2sjtpd9l",
+    "entity_name": "Bitbank",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "bc1qr9sa5dcerueqzewtja0pcge307emax7jxctcas",
+    "entity_name": "BitMEX",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "3BGYoBi4LbdMC6FVMNZ4vxN9jVPEUUWJjM",
+    "entity_name": "ChangeNOW",
+    "category": "swap",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "1KxrrjqvYYKcAwDryyELZDpiF2rBpYZzoQ",
+    "entity_name": "CoinEx",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "1AV4hvzHLk1BxHurtzEHtcATapRD1FHGZy",
+    "entity_name": "DigiFinex",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "1Ks5aLkREyVUba3QiS64ZL5PPdcgXDXhBp",
+    "entity_name": "Exchanging.ir",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "3Q2ffuXf2KVShJ9dasV3viFzAHYSLijC6a",
+    "entity_name": "EXMO",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "1Q7PTybd4ybhKAi8a9pph6NjVCEMVfUhBt",
+    "entity_name": "Exchange-Credit.ru",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "3Accj9QYomUPWKP6Fj48xumFeABbsqqABn",
+    "entity_name": "Exp Asset",
+    "category": "scam",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": true,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "32PRUAsEW9AiTgLrdgg98q4qt1Huqd6tQP",
+    "entity_name": "Exp Asset",
+    "category": "scam",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": true,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "3EeHsUEnyYQkjdV7zT2v4KHid6B16RjkHn",
+    "entity_name": "IREN",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "1FXqE2ixnnSB1kvwbMtWma5xQ2bVbkSq3f",
+    "entity_name": "OKX",
+    "category": "exchange",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "1GNgwA8JfG7Kc8akJ8opdNWJUihqUztfPe",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "191sNkKTG8pzUsNgZYKo7DH2odg39XDAGo",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "1MUz4VMYui5qY1mxUiG8BQ1Luv6tqkvaiL",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "1PQwtwajfHWyAkedss5utwBvULqbGocRpu",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "17HzvxMhoke5K3oavLzPGkLy4zd35KjWEb",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "1E6vTBe9KLCh5ZqEkLoV2Fh5syXVHxHkna",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "3HqH1qGAqNWPpbrvyGjnRxNEjcUKD4e6ea",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "3FZsNnE2PJfhaAeRRtsNijm9WpCv4xvkkz",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "1NH2b137CM62oJAacCST3VkQMf71E4aS33",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "126W33f3fJaVzPT57pVFBZZt7PUCTHnH7J",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "36n452uGq1x4mK7bfyZR8wgE47AnBb2pzi",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "3JQSigWTCHyBLRD979JWgEtWP5YiiFwcQB",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "33TbzA5AMiTKUCmeVEdsnTj3GiVXuavCAH",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 05_entity_transfers.json"
+  },
+  {
+    "address": "bc1qtz50xtgjl7htrxy3ad2rptt74t6kmfzegtzl5m",
+    "entity_name": "Poolin",
+    "category": "miner",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 05_entity_transfers.json"
+  },
+  {
+    "address": "bc1qq5w85yyckd8m4aevdrzhkpyrglvfnr9r279cgp",
+    "entity_name": "Fabian Sinar Raber",
+    "category": "individual",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 05_entity_transfers.json"
+  },
+  {
+    "address": "3BbDtxBSjgfTRxaBUgR2JACWRukLKtZdiQ",
+    "entity_name": "Tether",
+    "category": "stablecoin",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "bc1qh2msmahtauf8k7zaq0kayvthank6udhdz6qemfxhwmveuxgewnwsn8kjj2",
+    "entity_name": "Tether",
+    "category": "stablecoin",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "bc1qjasf9z3h7w3jspkhtgatgpyvvzgpa2wwd2lr0eh5tx44reyn2k7sfc27a4",
+    "entity_name": "Tether",
+    "category": "stablecoin",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "bc1q5pucatprjrqltdp58f92mhqkfuvwpa43vhsjwpxlryude0plzyhqjkqazp",
+    "entity_name": "Tether",
+    "category": "stablecoin",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  },
+  {
+    "address": "bc1qvpgyac88vqtslewxu7yu9dqwp8rd83zch55zpm3xgn3mgg72w3kqv0s8qa",
+    "entity_name": "Tether",
+    "category": "stablecoin",
+    "source": "bundled/exchange-intel",
+    "confidence": "forensic",
+    "is_flagged": false,
+    "notes": "Arkham observation from 01_search.json"
+  }
+]

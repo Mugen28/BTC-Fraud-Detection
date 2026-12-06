@@ -159,9 +159,17 @@ export const api = {
       },
     ),
 
-  importArkmCrawler: (directory?: string) =>
+  sweepExchanges: () =>
+    fetchJson<{ status: string; saved: number; entities: Record<string, number> }>(
+      "/api/attribution/sweep-exchanges",
+      {
+        method: "POST",
+      },
+    ),
+
+  importLocalExports: (directory?: string) =>
     fetchJson<{ status: string; saved: number; sources: Record<string, number> }>(
-      "/api/attribution/import-arkm",
+      "/api/attribution/import-local",
       {
         method: "POST",
         body: JSON.stringify({ directory: directory || null }),

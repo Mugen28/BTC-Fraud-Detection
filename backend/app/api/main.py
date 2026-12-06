@@ -61,11 +61,12 @@ def create_app(
             publicaml_url=cfg.publicaml_api_url,
         )
         await attribution.ensure_seed_labels()
-        if cfg.arkm_crawler_output_dir:
-            try:
-                await attribution.import_arkm_crawler_directory(cfg.arkm_crawler_output_dir)
-            except FileNotFoundError:
-                logger.warning("ARKM_CRAWLER_OUTPUT_DIR not found: %s", cfg.arkm_crawler_output_dir)
+        if cfg.local_imports_dir:
+            from pathlib import Path
+
+            imports_path = Path(cfg.local_imports_dir)
+            if imports_path.is_dir():
+                await attribution.import_local_exports(imports_path)
 
         sync_service = SyncService(
             provider=provider,
