@@ -1,0 +1,33 @@
+# Environments & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# OS & Editors
+.DS_Store
+*.swp
+*.swo
+
+# Local data & logs
+*.db
+*.sqlite
+*.log
+logs/
+data/raw/
