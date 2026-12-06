@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { GitFork, X } from "lucide-react";
 import { api } from "@/lib/api";
-import { formatBtc, shortenHash } from "@/lib/format";
+import { formatBtc, formatFullDateTime, formatTimestamp, shortenHash } from "@/lib/format";
 import type { TracerGraph, TracerNode } from "@/lib/types";
 
 interface TracerDrawerProps {
@@ -83,6 +83,16 @@ export function TracerDrawer({ roundTxid, pinVin, onClose }: TracerDrawerProps) 
               </h3>
               <p className="font-mono-data text-[11px] text-[#6B7280]">
                 Round {shortenHash(roundTxid, 14, 10)}
+                {graph?.round ? (
+                  <>
+                    {" "}
+                    · Block #{graph.round.block_height.toLocaleString()} ·{" "}
+                    <span title={formatFullDateTime(graph.round.timestamp)}>
+                      {formatTimestamp(graph.round.timestamp)}
+                    </span>
+                    {graph.round.indexed_at ? ` · Indexed ${formatTimestamp(graph.round.indexed_at)}` : ""}
+                  </>
+                ) : null}
                 {graph?.truncated ? " · Showing top high-signal nodes" : ""}
               </p>
             </div>

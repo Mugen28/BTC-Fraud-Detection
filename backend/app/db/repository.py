@@ -27,7 +27,22 @@ class MixerRepository:
         self._conn = await aiosqlite.connect(self.db_path)
         self._conn.row_factory = aiosqlite.Row
         await self._conn.executescript(SCHEMA_SQL)
+        await self._ensure_timestamp_columns()
         await self._conn.commit()
+
+    async def _ensure_timestamp_columns(self) -> None:
+        """Idempotently add audit timestamp columns to existing SQLite databases."""
+        migrations = (
+            ("mixer_rounds", "indexed_at", "INTEGER NOT NULL DEFAULT 0"),
+            ("round_outputs", "spent_at", "INTEGER"),
+            ("address_labels", "created_at", "INTEGER NOT NULL DEFAULT 0"),
+            ("mixer_candidates", "discovered_at", "INTEGER NOT NULL DEFAULT 0"),
+        )
+        for table, column, col_def in migrations:
+            async with self.conn.execute(f"PRAGMA table_info({table})") as cur:
+                cols = {str(r["name"]) for r in await cur.fetchall()}
+            if column not in cols:
+                await self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_def}")
 
     async def close(self) -> None:
         """Close the SQLite connection."""
@@ -83,14 +98,15 @@ class MixerRepository:
 
     async def save_detected_round(self, detected: DetectedRound, tx: NormalizedTx) -> None:
         """Persist a detected CoinJoin round with all its inputs and output metrics."""
+        now_ts = int(time.time())
         await self.conn.execute(
             """
             INSERT INTO mixer_rounds (
                 txid, mixer_type, block_height, block_hash, timestamp,
                 pool_size_sats, input_count, output_count,
                 total_in_sats, total_out_sats, fee_sats,
-                median_anon_set, unique_output_count, confidence
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                median_anon_set, unique_output_count, confidence, indexed_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(txid) DO UPDATE SET
                 median_anon_set = excluded.median_anon_set,
                 unique_output_count = excluded.unique_output_count,
@@ -111,6 +127,7 @@ class MixerRepository:
                 detected.median_anon_set,
                 detected.unique_output_count,
                 detected.confidence,
+                now_ts,
             ),
         )
 
@@ -166,7 +183,7 @@ class MixerRepository:
 
     async def mark_spent_inputs_from_block_txs(self, txs: list[NormalizedTx]) -> int:
         """Update existing round_outputs if any input in a new block spends them."""
-        updates: list[tuple[str, int, str | None, str, int]] = []
+        updates: list[tuple[str, int, int, str | None, str, int]] = []
         for tx in txs:
             if tx.is_coinbase:
                 continue
@@ -176,7 +193,9 @@ class MixerRepository:
                 primary_exit = best_out.address
             for inp in tx.inputs:
                 if inp.prev_txid:
-                    updates.append((tx.txid, tx.block_height, primary_exit, inp.prev_txid, inp.prev_vout))
+                    updates.append(
+                        (tx.txid, tx.block_height, tx.timestamp, primary_exit, inp.prev_txid, inp.prev_vout)
+                    )
 
         if not updates:
             return 0
@@ -187,6 +206,7 @@ class MixerRepository:
             SET is_spent = 1,
                 spent_txid = ?,
                 spent_height = ?,
+                spent_at = ?,
                 exit_address = COALESCE(?, exit_address)
             WHERE round_txid = ? AND vout = ? AND is_spent = 0
             """,
@@ -215,6 +235,7 @@ class MixerRepository:
         spent_txid: str | None,
         spent_height: int | None,
         exit_address: str | None,
+        spent_at: int | None = None,
     ) -> None:
         await self.conn.execute(
             """
@@ -222,10 +243,11 @@ class MixerRepository:
             SET is_spent = 1,
                 spent_txid = ?,
                 spent_height = ?,
+                spent_at = COALESCE(?, spent_at),
                 exit_address = ?
             WHERE round_txid = ? AND vout = ?
             """,
-            (spent_txid, spent_height, exit_address, round_txid, vout),
+            (spent_txid, spent_height, spent_at or int(time.time()), exit_address, round_txid, vout),
         )
         await self.conn.commit()
 
@@ -243,6 +265,7 @@ class MixerRepository:
                 int(bool(item.get("is_flagged", False))),
                 item.get("notes"),
                 now,
+                now,
             )
             for item in labels
             if item.get("address")
@@ -250,8 +273,8 @@ class MixerRepository:
         await self.conn.executemany(
             """
             INSERT INTO address_labels (
-                address, entity_name, category, source, confidence, is_flagged, notes, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                address, entity_name, category, source, confidence, is_flagged, notes, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(address) DO UPDATE SET
                 entity_name = excluded.entity_name,
                 category = excluded.category,
@@ -259,6 +282,10 @@ class MixerRepository:
                 confidence = excluded.confidence,
                 is_flagged = MAX(address_labels.is_flagged, excluded.is_flagged),
                 notes = COALESCE(excluded.notes, address_labels.notes),
+                created_at = CASE
+                    WHEN address_labels.created_at = 0 THEN excluded.created_at
+                    ELSE address_labels.created_at
+                END,
                 updated_at = excluded.updated_at
             """,
             rows,
@@ -294,7 +321,10 @@ class MixerRepository:
         params.extend([limit, offset])
         async with self.conn.execute(
             f"""
-            SELECT address, entity_name, category, source, confidence, is_flagged, notes, updated_at
+            SELECT
+                address, entity_name, category, source, confidence, is_flagged, notes,
+                CASE WHEN created_at = 0 THEN updated_at ELSE created_at END AS created_at,
+                updated_at
             FROM address_labels
             {where}
             ORDER BY is_flagged DESC, updated_at DESC
@@ -349,13 +379,14 @@ class MixerRepository:
 
     async def save_mixer_candidate(self, candidate: CandidateRound) -> None:
         """Persist a newly discovered CoinJoin / mixer candidate transaction."""
+        now_ts = int(time.time())
         await self.conn.execute(
             """
             INSERT INTO mixer_candidates (
                 txid, candidate_kind, block_height, timestamp,
                 input_count, output_count, equal_denom_count, equal_output_ratio,
-                top_denom_sats, total_out_sats, fee_sink_address, confidence
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                top_denom_sats, total_out_sats, fee_sink_address, confidence, discovered_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(txid) DO UPDATE SET
                 candidate_kind = excluded.candidate_kind,
                 equal_output_ratio = excluded.equal_output_ratio,
@@ -374,6 +405,7 @@ class MixerRepository:
                 candidate.total_out_sats,
                 candidate.fee_sink_address,
                 candidate.confidence,
+                now_ts,
             ),
         )
         await self.conn.commit()
@@ -624,6 +656,7 @@ class MixerRepository:
                 ri.is_remix,
                 ri.timestamp,
                 mr.block_height,
+                mr.indexed_at,
                 mr.mixer_type,
                 al.entity_name,
                 al.category AS entity_category,
@@ -697,9 +730,11 @@ class MixerRepository:
                 ro.is_spent,
                 ro.spent_txid,
                 ro.spent_height,
+                ro.spent_at,
                 ro.exit_address,
                 ro.timestamp,
                 mr.block_height,
+                mr.indexed_at,
                 mr.mixer_type,
                 COALESCE(al_exit.entity_name, al_out.entity_name) AS exit_entity,
                 COALESCE(al_exit.category, al_out.category) AS exit_category
@@ -725,6 +760,7 @@ class MixerRepository:
                 COUNT(DISTINCT ri.round_txid) AS rounds_count,
                 COUNT(*) AS deposit_count,
                 COALESCE(SUM(ri.value_sats), 0) AS total_sats,
+                MIN(ri.timestamp) AS first_seen_ts,
                 MAX(ri.timestamp) AS last_seen_ts
             FROM round_inputs ri
             JOIN mixer_rounds mr ON mr.txid = ri.round_txid

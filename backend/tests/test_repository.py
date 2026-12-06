@@ -58,6 +58,20 @@ async def test_repository_persists_round_labels_and_queries(repo: MixerRepositor
     assert len(flagged) == 1
     assert flagged[0]["entity_name"] == "Bitget Hacker"
     assert flagged[0]["total_sats"] == pool + 2000
+    assert flagged[0]["first_seen_ts"] == 1732600000
+    assert flagged[0]["last_seen_ts"] == 1732600000
+
+    # Verify audit timestamps on rounds, outputs, and labels
+    rounds = await repo.list_rounds("whirlpool")
+    assert rounds[0]["indexed_at"] > 0
+
+    withdrawals = await repo.list_withdrawals("whirlpool")
+    spent_w = next(w for w in withdrawals if w["is_spent"])
+    assert spent_w["spent_at"] > 0
+
+    labels = await repo.list_labels(search="Bitget")
+    assert labels[0]["created_at"] > 0
+    assert labels[0]["updated_at"] >= labels[0]["created_at"]
 
     exits = await repo.get_exit_breakdown("whirlpool")
     assert exits["spent_total_sats"] == 2 * pool

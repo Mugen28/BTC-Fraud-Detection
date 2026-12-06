@@ -6,6 +6,7 @@ export interface HealthStatus {
   highest_indexed_block: number | null;
   tip_height: number | null;
   last_block_sync_ts: number | null;
+  last_attribution_sync_ts?: number | null;
   is_syncing: boolean;
   last_sync_error: string | null;
   btc_usd_price: number;
@@ -51,6 +52,7 @@ export interface MixingRound {
   block_height: number;
   block_hash: string;
   timestamp: number;
+  indexed_at?: number;
   pool_size_sats: number | null;
   pool_size_btc: number | null;
   input_count: number;
@@ -74,6 +76,7 @@ export interface DepositItem {
   is_remix: boolean;
   timestamp: number;
   block_height: number;
+  indexed_at?: number;
   entity_name: string | null;
   entity_category: string | null;
   is_flagged: boolean;
@@ -90,11 +93,13 @@ export interface WithdrawalItem {
   is_spent: boolean;
   spent_txid: string | null;
   spent_height: number | null;
+  spent_at?: number | null;
   exit_address: string | null;
   exit_entity: string | null;
   exit_category: string | null;
   timestamp: number;
   block_height: number;
+  indexed_at?: number;
   delta_amount_sats?: number;
   delta_amount_btc?: number;
   delta_amount_signed_sats?: number;
@@ -113,6 +118,7 @@ export interface FlaggedEntry {
   deposit_count: number;
   total_sats: number;
   total_btc: number;
+  first_seen_ts?: number;
   last_seen_ts: number;
 }
 
@@ -178,6 +184,7 @@ export interface AddressLabel {
   confidence: string;
   is_flagged: boolean;
   notes: string | null;
+  created_at?: number;
   updated_at: number;
 }
 
@@ -186,6 +193,7 @@ export interface CandidateRound {
   candidate_kind: string;
   block_height: number;
   timestamp: number;
+  discovered_at?: number;
   input_count: number;
   output_count: number;
   equal_denom_count: number;

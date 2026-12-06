@@ -34,6 +34,7 @@ async def get_health(request: Request) -> dict[str, Any]:
     highest = await repo.get_highest_indexed_block()
     tip = await repo.get_meta("tip_height")
     last_sync = await repo.get_meta("last_block_sync_ts")
+    last_attr_sync = await repo.get_meta("last_attribution_sync_ts")
     btc_usd = float(await repo.get_meta("btc_usd_price") or 0.0)
     label_count = await repo.count_labels()
 
@@ -43,6 +44,7 @@ async def get_health(request: Request) -> dict[str, Any]:
         "highest_indexed_block": highest,
         "tip_height": int(tip) if tip else None,
         "last_block_sync_ts": int(last_sync) if last_sync else None,
+        "last_attribution_sync_ts": int(last_attr_sync) if last_attr_sync else None,
         "is_syncing": sync_service.is_syncing,
         "last_sync_error": sync_service.last_error,
         "btc_usd_price": btc_usd,

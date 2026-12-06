@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowUpRight, Landmark, ShieldAlert, X } from "lucide-react";
-import { formatBtc } from "@/lib/format";
+import { formatBtc, formatFullDateTime, formatRelativeTime, formatTimestamp } from "@/lib/format";
 import type { ExitBreakdown, FlaggedEntry } from "@/lib/types";
 
 interface IntelligenceSideCardProps {
@@ -108,6 +108,12 @@ export function FlaggedEntriesPanel({
                       </p>
                       <p className="font-mono-data text-[11px] text-[#6B7280]">
                         {item.rounds_count} round{item.rounds_count === 1 ? "" : "s"} · {item.deposit_count} deposits
+                      </p>
+                      <p
+                        className="font-mono-data text-[10px] text-[#9CA3AF]"
+                        title={formatFullDateTime(item.last_seen_ts)}
+                      >
+                        Last seen {formatTimestamp(item.last_seen_ts)} ({formatRelativeTime(item.last_seen_ts)})
                       </p>
                     </div>
                   </div>

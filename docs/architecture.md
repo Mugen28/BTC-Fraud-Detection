@@ -52,11 +52,12 @@ All blockchain access flows through `BlockchainProvider` (`base.py`), which yiel
 
 For frictionless local execution without Docker, persistence defaults to async **SQLite (`aiosqlite`)** with WAL mode enabled. All queries are encapsulated behind `MixerRepository`:
 
-- `blocks`: Indexed block heights, hashes, timestamps.
-- `mixer_rounds`: Detected WabiSabi and Whirlpool transactions (`txid`, `mixer_type`, `pool_size_sats`, `input_count`, `output_count`, `total_in_sats`, `total_out_sats`, `fee_sats`, `median_anon_set`, `unique_output_count`, `confidence`).
-- `round_inputs`: Input UTXOs (`round_txid`, `vin`, `prev_txid`, `prev_vout`, `address`, `value_sats`, `is_remix`, `tx0_txid`).
+- `blocks`: Indexed block heights, hashes, timestamps, `indexed_at`.
+- `mixer_rounds`: Detected WabiSabi and Whirlpool transactions (`txid`, `mixer_type`, `pool_size_sats`, `input_count`, `output_count`, `total_in_sats`, `total_out_sats`, `fee_sats`, `median_anon_set`, `unique_output_count`, `confidence`, `indexed_at`).
+- `round_inputs`: Input UTXOs (`round_txid`, `vin`, `prev_txid`, `prev_vout`, `address`, `value_sats`, `is_remix`, `tx0_txid`, `timestamp`).
 - `round_outputs`: Output UTXOs (`round_txid`, `vout`, `address`, `value_sats`, `anon_set`, `is_unique_amount`, `is_spent`, `spent_txid`, `spent_at`, `exit_address`, `exit_category`, `exit_entity`).
-- `address_labels`: Attributed entities (`address`, `entity_name`, `category`, `source`, `confidence`, `is_flagged`).
+- `address_labels`: Attributed entities (`address`, `entity_name`, `category`, `source`, `confidence`, `is_flagged`, `created_at`, `updated_at`).
+- `mixer_candidates`: Emerging CoinJoin / new-mixer candidate transactions (`txid`, `candidate_kind`, `fee_sink_address`, `timestamp`, `discovered_at`).
 - `daily_metrics` / SQL views: Pre-aggregated time-series rollups matching ClickHouse `SummingMergeTree` / `ReplacingMergeTree` semantics for seamless future migration.
 
 ## 4. Background Sync Worker

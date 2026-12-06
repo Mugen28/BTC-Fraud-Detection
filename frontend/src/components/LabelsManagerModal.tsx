@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Radar, RefreshCw, Sparkles, Tags, Trash2, X } from "lucide-react";
 import { api } from "@/lib/api";
-import { shortenHash } from "@/lib/format";
+import { formatFullDateTime, formatRelativeTime, formatTimestamp, shortenHash } from "@/lib/format";
 import type { AddressLabel } from "@/lib/types";
 
 interface LabelsManagerModalProps {
@@ -248,6 +248,7 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
                   <th className="px-3.5 py-2.5">Entity</th>
                   <th className="px-3.5 py-2.5">Category</th>
                   <th className="px-3.5 py-2.5">Source</th>
+                  <th className="px-3.5 py-2.5">Added / Updated</th>
                   <th className="px-3.5 py-2.5 text-right">Remove</th>
                 </tr>
               </thead>
@@ -267,6 +268,15 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
                     </td>
                     <td className="px-3.5 py-2.5 text-[#4B5563]">{lbl.category}</td>
                     <td className="px-3.5 py-2.5 text-[11px] text-[#6B7280]">{lbl.source}</td>
+                    <td
+                      className="whitespace-nowrap px-3.5 py-2.5 font-mono-data text-[11px] text-[#6B7280]"
+                      title={`Added: ${formatFullDateTime(lbl.created_at || lbl.updated_at)} | Updated: ${formatFullDateTime(lbl.updated_at)}`}
+                    >
+                      <div>{formatTimestamp(lbl.created_at || lbl.updated_at)}</div>
+                      <div className="text-[10px] text-[#9CA3AF]">
+                        {formatRelativeTime(lbl.updated_at)}
+                      </div>
+                    </td>
                     <td className="px-3.5 py-2.5 text-right">
                       <button
                         type="button"

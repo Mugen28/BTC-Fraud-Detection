@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import type { HealthStatus, MixerSlug } from "@/lib/types";
+import { formatRelativeTime, formatTimestamp } from "@/lib/format";
 
 export type NavSection =
   | "overview"
@@ -243,6 +244,14 @@ export function Sidebar({
             ? `Indexed block #${health.highest_indexed_block.toLocaleString()}`
             : "Ready to index recent blocks"}
         </p>
+        {health?.last_block_sync_ts && (
+          <p
+            className="mt-0.5 font-mono-data text-[10px] text-zinc-500"
+            title={formatTimestamp(health.last_block_sync_ts)}
+          >
+            Last sync: {formatRelativeTime(health.last_block_sync_ts)}
+          </p>
+        )}
 
         <button
           type="button"

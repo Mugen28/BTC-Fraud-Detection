@@ -1,7 +1,7 @@
 "use client";
 
 import { Compass, PlusCircle, Radio } from "lucide-react";
-import { formatBtc, formatTimestamp, shortenHash } from "@/lib/format";
+import { formatBtc, formatFullDateTime, formatRelativeTime, formatTimestamp, shortenHash } from "@/lib/format";
 import type { CandidateRound, DiscoveredCoordinator } from "@/lib/types";
 
 interface DiscoveryPanelProps {
@@ -55,6 +55,7 @@ export function DiscoveryPanel({
                   <th className="px-3 py-3">Protocol Profile</th>
                   <th className="px-3 py-3 text-right">Rounds</th>
                   <th className="px-3 py-3 text-right">Total Volume</th>
+                  <th className="px-3 py-3">Last Seen</th>
                   <th className="px-4 py-3 text-right">Label</th>
                 </tr>
               </thead>
@@ -72,6 +73,15 @@ export function DiscoveryPanel({
                     </td>
                     <td className="px-3 py-3 text-right font-mono-data text-[#111214]">
                       {formatBtc(coord.total_volume_btc, 4)}
+                    </td>
+                    <td
+                      className="whitespace-nowrap px-3 py-3 font-mono-data text-[11px] text-[#6B7280]"
+                      title={formatFullDateTime(coord.last_seen_ts)}
+                    >
+                      {formatTimestamp(coord.last_seen_ts)}{" "}
+                      <span className="text-[10px] text-[#9CA3AF]">
+                        ({formatRelativeTime(coord.last_seen_ts)})
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-right">
                       {coord.entity_name ? (
@@ -154,8 +164,16 @@ export function DiscoveryPanel({
                         {KIND_LABELS[c.candidate_kind] || c.candidate_kind}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 font-mono-data text-[11px] text-[#6B7280]">
-                      #{c.block_height.toLocaleString()} · {formatTimestamp(c.timestamp)}
+                    <td
+                      className="whitespace-nowrap px-3 py-3 font-mono-data text-[11px] text-[#6B7280]"
+                      title={`Block: ${formatFullDateTime(c.timestamp)}${c.discovered_at ? ` | Discovered: ${formatFullDateTime(c.discovered_at)}` : ""}`}
+                    >
+                      <div>
+                        #{c.block_height.toLocaleString()} · {formatTimestamp(c.timestamp)}
+                      </div>
+                      <div className="text-[10px] text-[#9CA3AF]">
+                        {formatRelativeTime(c.discovered_at || c.timestamp)}
+                      </div>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-right font-mono-data text-[#111214]">
                       {c.input_count} → {c.output_count}

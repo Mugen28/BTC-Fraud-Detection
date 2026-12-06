@@ -3,6 +3,8 @@ import {
   formatBtc,
   formatDeltaAmount,
   formatDeltaDuration,
+  formatFullDateTime,
+  formatRelativeTime,
   formatUsd,
   shortenHash,
 } from "@/lib/format";
@@ -20,5 +22,9 @@ describe("format utilities", () => {
     expect(formatDeltaDuration(95)).toBe("1m");
     expect(formatDeltaDuration(7260)).toBe("2h 1m");
     expect(formatDeltaAmount(-2500, 1.22)).toBe("-0.00003 BTC (1.22%)");
+    expect(formatRelativeTime(9950, 10000)).toBe("just now");
+    expect(formatRelativeTime(9700, 10000)).toBe("5m ago");
+    expect(formatRelativeTime(2800, 10000)).toBe("2h ago");
+    expect(formatFullDateTime(1732610000)).toContain("UTC");
   });
 });

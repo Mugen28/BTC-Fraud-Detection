@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS mixer_rounds (
     fee_sats INTEGER NOT NULL,
     median_anon_set REAL NOT NULL,
     unique_output_count INTEGER NOT NULL,
-    confidence REAL NOT NULL
+    confidence REAL NOT NULL,
+    indexed_at INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS idx_rounds_mixer_ts ON mixer_rounds (mixer_type, timestamp DESC);
@@ -58,6 +59,7 @@ CREATE TABLE IF NOT EXISTS round_outputs (
     is_spent INTEGER NOT NULL DEFAULT 0,
     spent_txid TEXT,
     spent_height INTEGER,
+    spent_at INTEGER,
     exit_address TEXT,
     timestamp INTEGER NOT NULL,
     PRIMARY KEY (round_txid, vout),
@@ -76,6 +78,7 @@ CREATE TABLE IF NOT EXISTS address_labels (
     confidence TEXT NOT NULL DEFAULT 'community',
     is_flagged INTEGER NOT NULL DEFAULT 0,
     notes TEXT,
+    created_at INTEGER NOT NULL DEFAULT 0,
     updated_at INTEGER NOT NULL
 );
 
@@ -94,7 +97,8 @@ CREATE TABLE IF NOT EXISTS mixer_candidates (
     top_denom_sats INTEGER NOT NULL,
     total_out_sats INTEGER NOT NULL,
     fee_sink_address TEXT,
-    confidence REAL NOT NULL
+    confidence REAL NOT NULL,
+    discovered_at INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS idx_candidates_ts ON mixer_candidates (timestamp DESC);

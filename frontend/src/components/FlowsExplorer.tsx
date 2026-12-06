@@ -13,6 +13,8 @@ import {
   formatBtc,
   formatDeltaAmount,
   formatDeltaDuration,
+  formatFullDateTime,
+  formatRelativeTime,
   formatTimestamp,
   shortenHash,
 } from "@/lib/format";
@@ -208,8 +210,14 @@ export function FlowsExplorer({
                           isPinned ? "bg-[#F3F4F6]" : "hover:bg-[#FAFAFA]"
                         }`}
                       >
-                        <td className="whitespace-nowrap px-4 py-3 font-mono-data text-[11px] text-[#6B7280]">
-                          {formatTimestamp(dep.timestamp)}
+                        <td
+                          className="whitespace-nowrap px-4 py-3 font-mono-data text-[11px] text-[#6B7280]"
+                          title={`Block: ${formatFullDateTime(dep.timestamp)}${dep.indexed_at ? ` | Indexed: ${formatFullDateTime(dep.indexed_at)}` : ""}`}
+                        >
+                          <div>{formatTimestamp(dep.timestamp)}</div>
+                          <div className="text-[10px] text-[#9CA3AF]">
+                            {formatRelativeTime(dep.timestamp)}
+                          </div>
                         </td>
                         <td className="px-3 py-3">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -293,14 +301,17 @@ export function FlowsExplorer({
                       <th className="px-4 py-2.5 text-right">Δ TIME</th>
                     </>
                   ) : (
-                    <th className="px-4 py-2.5 text-right">Status</th>
+                    <>
+                      <th className="px-3 py-2.5">Time</th>
+                      <th className="px-4 py-2.5 text-right">Status</th>
+                    </>
                   )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F3F4F6]">
                 {withdrawals.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-[#6B7280]">
+                    <td colSpan={6} className="py-10 text-center text-[#6B7280]">
                       No withdrawal outputs indexed for this selection.
                     </td>
                   </tr>
@@ -361,15 +372,31 @@ export function FlowsExplorer({
                           </td>
                         </>
                       ) : (
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono-data text-[11px]">
-                          {w.is_spent ? (
-                            <span className="text-[#4B5563]">
-                              Spent {w.exit_address ? `(${shortenHash(w.exit_address, 5, 4)})` : ""}
-                            </span>
-                          ) : (
-                            <span className="font-medium text-emerald-600">Unspent</span>
-                          )}
-                        </td>
+                        <>
+                          <td
+                            className="whitespace-nowrap px-3 py-3 font-mono-data text-[11px] text-[#6B7280]"
+                            title={
+                              w.is_spent && w.spent_at
+                                ? `Mix: ${formatFullDateTime(w.timestamp)} | Spent: ${formatFullDateTime(w.spent_at)}`
+                                : `Mix: ${formatFullDateTime(w.timestamp)}`
+                            }
+                          >
+                            <div>{formatTimestamp(w.spent_at || w.timestamp)}</div>
+                            <div className="text-[10px] text-[#9CA3AF]">
+                              {w.is_spent && w.spent_at ? "Spent " : ""}
+                              {formatRelativeTime(w.spent_at || w.timestamp)}
+                            </div>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono-data text-[11px]">
+                            {w.is_spent ? (
+                              <span className="text-[#4B5563]">
+                                Spent {w.exit_address ? `(${shortenHash(w.exit_address, 5, 4)})` : ""}
+                              </span>
+                            ) : (
+                              <span className="font-medium text-emerald-600">Unspent</span>
+                            )}
+                          </td>
+                        </>
                       )}
                     </tr>
                   ))

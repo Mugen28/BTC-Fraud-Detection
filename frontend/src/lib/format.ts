@@ -17,7 +17,7 @@ export function shortenHash(value: string | null | undefined, head = 8, tail = 6
   return `${value.slice(0, head)}...${value.slice(-tail)}`;
 }
 
-export function formatTimestamp(unixSeconds: number): string {
+export function formatTimestamp(unixSeconds: number | null | undefined): string {
   if (!unixSeconds) return "—";
   return new Date(unixSeconds * 1000).toLocaleString("en-US", {
     month: "short",
@@ -26,6 +26,21 @@ export function formatTimestamp(unixSeconds: number): string {
     minute: "2-digit",
     hour12: false,
   });
+}
+
+export function formatFullDateTime(unixSeconds: number | null | undefined): string {
+  if (!unixSeconds) return "—";
+  return new Date(unixSeconds * 1000).toISOString().replace("T", " ").slice(0, 19) + " UTC";
+}
+
+export function formatRelativeTime(unixSeconds: number | null | undefined, nowSeconds?: number): string {
+  if (!unixSeconds) return "—";
+  const now = nowSeconds ?? Math.floor(Date.now() / 1000);
+  const diff = Math.max(0, now - unixSeconds);
+  if (diff < 60) return "just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  return `${Math.floor(diff / 86400)}d ago`;
 }
 
 export function formatDeltaDuration(seconds: number | undefined): string {

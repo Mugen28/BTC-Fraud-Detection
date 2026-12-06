@@ -1,7 +1,7 @@
 "use client";
 
 import { GitFork, Layers, MoreHorizontal } from "lucide-react";
-import { formatBtc, formatTimestamp, shortenHash } from "@/lib/format";
+import { formatBtc, formatFullDateTime, formatRelativeTime, formatTimestamp, shortenHash } from "@/lib/format";
 import type { MixingRound } from "@/lib/types";
 
 interface RoundsTableProps {
@@ -58,8 +58,17 @@ export function RoundsTable({ rounds, onOpenTracer }: RoundsTableProps) {
                       {shortenHash(r.txid, 10, 8)}
                     </a>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-3.5 font-mono-data text-[11px] text-[#6B7280]">
-                    #{r.block_height.toLocaleString()} · {formatTimestamp(r.timestamp)}
+                  <td
+                    className="whitespace-nowrap px-3 py-3.5 font-mono-data text-[11px] text-[#6B7280]"
+                    title={`Block: ${formatFullDateTime(r.timestamp)}${r.indexed_at ? ` | Indexed: ${formatFullDateTime(r.indexed_at)}` : ""}`}
+                  >
+                    <div>
+                      #{r.block_height.toLocaleString()} · {formatTimestamp(r.timestamp)}
+                    </div>
+                    <div className="text-[10px] text-[#9CA3AF]">
+                      {formatRelativeTime(r.timestamp)}
+                      {r.indexed_at ? ` · indexed ${formatRelativeTime(r.indexed_at)}` : ""}
+                    </div>
                   </td>
                   <td className="whitespace-nowrap px-3 py-3.5 text-right font-mono-data text-[#111214]">
                     {r.input_count} → {r.output_count}
