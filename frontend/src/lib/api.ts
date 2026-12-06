@@ -1,5 +1,6 @@
 import type {
   AddressLabel,
+  AlertItem,
   CandidateRound,
   ChartPoint,
   DepositItem,
@@ -201,5 +202,10 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ directory: directory || null }),
       },
+    ),
+
+  getAlerts: (mixer: MixerSlug, limit = 25) =>
+    fetchJson<{ items: AlertItem[]; total: number; critical_count: number }>(
+      `/api/alerts${buildQuery({ mixer, limit })}`,
     ),
 };

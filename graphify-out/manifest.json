@@ -18,10 +18,10 @@
     "semantic_hash": "ccac116e93fe3f24e5191c7e86a2a750"
   },
   "backend/app/api/routes.py": {
-    "mtime": 1796572386.4377677,
-    "seen": 1796572469.0882618,
-    "ast_hash": "8708cfd6267b74cf70314d5b3fd4b9c9",
-    "semantic_hash": "8708cfd6267b74cf70314d5b3fd4b9c9"
+    "mtime": 1796572814.293941,
+    "seen": 1796572819.8532531,
+    "ast_hash": "58511b1aabd9c30b9025cd66387dd10c",
+    "semantic_hash": "58511b1aabd9c30b9025cd66387dd10c"
   },
   "backend/app/api/schemas.py": {
     "mtime": 1796572386.3872287,
@@ -258,10 +258,10 @@
     "semantic_hash": "f8fd8282faf6a08cbb83076792397d15"
   },
   "frontend/next-env.d.ts": {
-    "mtime": 1796572467.7633772,
-    "seen": 1796572469.089064,
-    "ast_hash": "37f3fd4f68513d9bc36e96afede09648",
-    "semantic_hash": "37f3fd4f68513d9bc36e96afede09648"
+    "mtime": 1796572800.6681886,
+    "seen": 1796572819.8540668,
+    "ast_hash": "ba64ff7d54714a8f64db89b1003207d8",
+    "semantic_hash": "ba64ff7d54714a8f64db89b1003207d8"
   },
   "frontend/next.config.ts": {
     "mtime": 1796556184.6653328,
@@ -312,10 +312,10 @@
     "semantic_hash": "12603b22af2550c32285f34e6d64ba64"
   },
   "frontend/src/app/page.tsx": {
-    "mtime": 1796572446.610116,
-    "seen": 1796572469.0892642,
-    "ast_hash": "2ca4baa1a8f6032894d946544fca92b7",
-    "semantic_hash": "2ca4baa1a8f6032894d946544fca92b7"
+    "mtime": 1796572773.3740666,
+    "seen": 1796572819.854272,
+    "ast_hash": "401ec721864cc769377a7b9212d83daa",
+    "semantic_hash": "401ec721864cc769377a7b9212d83daa"
   },
   "frontend/src/components/DiscoveryPanel.tsx": {
     "mtime": 1796571933.8548605,
@@ -372,10 +372,10 @@
     "semantic_hash": "32e211e49ad64ecac1febfd01cb4a4c0"
   },
   "frontend/src/components/TopNav.tsx": {
-    "mtime": 1796551126.1394246,
-    "seen": 1796558693.763222,
-    "ast_hash": "6450b61beefa79903e215a1063622706",
-    "semantic_hash": "6450b61beefa79903e215a1063622706"
+    "mtime": 1796572751.0943415,
+    "seen": 1796572819.854466,
+    "ast_hash": "43604437cf41306f8ca3ce742118a5ac",
+    "semantic_hash": "43604437cf41306f8ca3ce742118a5ac"
   },
   "frontend/src/components/TracerDrawer.tsx": {
     "mtime": 1796571934.0828865,
@@ -384,10 +384,10 @@
     "semantic_hash": "1b241c792d01125b9df0d561d48a2afa"
   },
   "frontend/src/lib/api.ts": {
-    "mtime": 1796572386.465727,
-    "seen": 1796572469.089459,
-    "ast_hash": "dfe0d2151908deb38431611653c9986e",
-    "semantic_hash": "dfe0d2151908deb38431611653c9986e"
+    "mtime": 1796572718.8316648,
+    "seen": 1796572819.854486,
+    "ast_hash": "f76df67218274deda5888e8895130d2a",
+    "semantic_hash": "f76df67218274deda5888e8895130d2a"
   },
   "frontend/src/lib/format.ts": {
     "mtime": 1796555624.3329086,
@@ -396,10 +396,10 @@
     "semantic_hash": "80ddeb35e09e91d851087dae3afb2109"
   },
   "frontend/src/lib/types.ts": {
-    "mtime": 1796570170.5297253,
-    "seen": 1796570263.321216,
-    "ast_hash": "650162acdcf7cd95b2b43ab4821013b9",
-    "semantic_hash": "650162acdcf7cd95b2b43ab4821013b9"
+    "mtime": 1796572751.0257876,
+    "seen": 1796572819.854507,
+    "ast_hash": "efc40c211d198ccf21caf34d02202d98",
+    "semantic_hash": "efc40c211d198ccf21caf34d02202d98"
   },
   "frontend/tsconfig.json": {
     "mtime": 1796556187.0448723,
@@ -564,10 +564,10 @@
     "semantic_hash": "2774fe5508f518aaa6f01b6917672734"
   },
   "backend/tests/test_aml_real_upgrades.py": {
-    "mtime": 1796572438.8392437,
-    "seen": 1796572469.088853,
-    "ast_hash": "745f8660eeb7b419fe327581f46f4cd4",
-    "semantic_hash": "745f8660eeb7b419fe327581f46f4cd4"
+    "mtime": 1796572786.612193,
+    "seen": 1796572819.853866,
+    "ast_hash": "eaa86f3b4cf8f234bde42251cebef033",
+    "semantic_hash": "eaa86f3b4cf8f234bde42251cebef033"
   },
   "frontend/src/__tests__/copyable.test.tsx": {
     "mtime": 1796571957.8556309,
@@ -586,5 +586,17 @@
     "seen": 1796572469.089201,
     "ast_hash": "70b35ab98f9c5f884aecce2f4cda1acb",
     "semantic_hash": "70b35ab98f9c5f884aecce2f4cda1acb"
+  },
+  "frontend/src/__tests__/alerts.test.tsx": {
+    "mtime": 1796572773.4807553,
+    "seen": 1796572819.8541172,
+    "ast_hash": "66757152e58f606fbab294edecf8aadc",
+    "semantic_hash": "66757152e58f606fbab294edecf8aadc"
+  },
+  "frontend/src/components/AlertsPopover.tsx": {
+    "mtime": 1796572732.6480973,
+    "seen": 1796572819.854273,
+    "ast_hash": "bcf96d33da45c2ef3941ca956838a282",
+    "semantic_hash": "bcf96d33da45c2ef3941ca956838a282"
   }
 }

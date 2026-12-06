@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -525,6 +526,96 @@ async def list_discovered_coordinators(
     for row in items:
         row["total_volume_btc"] = _sats_to_btc(row["total_volume_sats"])
     return {"items": items}
+
+
+@router.get("/alerts")
+async def list_live_alerts(
+    request: Request,
+    mixer: MixerSlug = "wabisabi",
+    limit: int = Query(default=25, ge=1, le=100),
+) -> dict[str, Any]:
+    """Return prioritized real-time intelligence & operational alerts."""
+    repo = request.app.state.repo
+    sync_service = request.app.state.sync_service
+    mixer_label = "Wasabi WabiSabi" if mixer == "wabisabi" else "Samourai Whirlpool"
+
+    alerts: list[dict[str, Any]] = []
+
+    flagged = await repo.get_flagged_entries(mixer)
+    for row in flagged:
+        cat = str(row["category"] or "flagged").lower()
+        severity = "critical" if cat in ("sanction", "sanctions", "hack", "ransomware") else "high"
+        btc_val = _sats_to_btc(int(row["total_sats"] or 0))
+        alerts.append(
+            {
+                "id": f"flagged:{mixer}:{row['entity_name']}:{row['category']}",
+                "kind": "flagged_inflow",
+                "severity": severity,
+                "title": f"{row['entity_name']} entered {mixer_label}",
+                "detail": f"{btc_val:.5f} BTC across {row['rounds_count']} round(s) ({cat})",
+                "timestamp": int(row["last_seen_ts"] or 0),
+                "action_section": "flagged",
+                "entity_name": str(row["entity_name"]),
+            }
+        )
+
+    consolidations = await repo.list_postmix_consolidations(mixer, limit=15)
+    for c in consolidations:
+        btc_val = _sats_to_btc(int(c["total_sats"] or 0))
+        dest = c.get("destination_entity") or (
+            f"{str(c['destination_address'])[:10]}..." if c.get("destination_address") else "Unknown"
+        )
+        alerts.append(
+            {
+                "id": f"consol:{c['spend_txid']}",
+                "kind": "postmix_consolidation",
+                "severity": "warning",
+                "title": f"Post-mix consolidation ({c['consolidated_input_count']} UTXOs merged)",
+                "detail": f"{btc_val:.5f} BTC merged -> {dest}",
+                "timestamp": int(c["timestamp"] or 0),
+                "action_section": "rounds",
+                "entity_name": None,
+            }
+        )
+
+    coordinators = await repo.get_discovered_coordinators(min_rounds=2)
+    for coord in coordinators[:10]:
+        addr = str(coord["address"])
+        alerts.append(
+            {
+                "id": f"coord:{addr}:{coord['candidate_kind']}",
+                "kind": "coordinator_discovery",
+                "severity": "info",
+                "title": f"Recurring coordinator fee sink ({coord['candidate_kind']})",
+                "detail": f"{addr[:10]}...{addr[-6:]} observed in {coord['round_count']} rounds",
+                "timestamp": int(coord["last_seen_ts"] or 0),
+                "action_section": "discovery",
+                "entity_name": None,
+            }
+        )
+
+    if sync_service.last_error:
+        alerts.append(
+            {
+                "id": f"sync_err:{hash(sync_service.last_error)}",
+                "kind": "sync_warning",
+                "severity": "warning",
+                "title": "Background sync warning",
+                "detail": sync_service.last_error[:160],
+                "timestamp": int(time.time()),
+                "action_section": "overview",
+                "entity_name": None,
+            }
+        )
+
+    alerts.sort(key=lambda a: int(a["timestamp"]), reverse=True)
+    sliced = alerts[:limit]
+    critical_count = sum(1 for a in sliced if a["severity"] in ("critical", "high"))
+    return {
+        "items": sliced,
+        "total": len(alerts),
+        "critical_count": critical_count,
+    }
 
 
 @router.post("/attribution/enrich-publicaml")

@@ -218,3 +218,14 @@ export interface DiscoveredCoordinator {
   entity_name: string | null;
   category: string | null;
 }
+
+export interface AlertItem {
+  id: string;
+  kind: "flagged_inflow" | "postmix_consolidation" | "coordinator_discovery" | "sync_warning";
+  severity: "critical" | "high" | "warning" | "info";
+  title: string;
+  detail: string;
+  timestamp: number;
+  action_section: "overview" | "pin_trace" | "flagged" | "rounds" | "discovery";
+  entity_name: string | null;
+}

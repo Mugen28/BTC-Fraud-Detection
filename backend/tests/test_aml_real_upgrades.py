@@ -249,3 +249,77 @@ def test_patch_unflag_and_delete_label(tmp_path: Path) -> None:
         res_del = client.delete(f"/api/labels/{addr}")
         assert res_del.status_code == 200
         assert client.get(f"/api/labels?search={addr}").json()["items"] == []
+
+
+def test_alerts_endpoint_aggregates_flagged_and_consolidation_findings(tmp_path: Path) -> None:
+    pool = 1_000_000
+    flagged_in = "bc1qal_in_flagged_0000000000"
+    wp_round = make_tx(
+        txid="wp_alert_round",
+        inputs=[
+            (flagged_in if i == 0 else f"bc1qal_in_{i}", pool + (1000 if i == 0 else 0), 0, "v0_p2wpkh")
+            for i in range(5)
+        ],
+        outputs=[(f"bc1qal_out_{i}", pool, "v0_p2wpkh") for i in range(5)],
+        block_height=870910,
+        timestamp=1732691000,
+    )
+    consol_tx = make_tx(
+        txid="spend_alert_consol",
+        inputs=[("bc1qal_out_0", pool, 0, "v0_p2wpkh"), ("bc1qal_out_1", pool, 0, "v0_p2wpkh")],
+        outputs=[("bc1qaldest00000000000000000000", 1_998_000, "v0_p2wpkh")],
+        block_height=870911,
+        timestamp=1732691600,
+    )
+    consol_tx = type(consol_tx)(
+        txid=consol_tx.txid,
+        block_height=consol_tx.block_height,
+        block_hash=consol_tx.block_hash,
+        timestamp=consol_tx.timestamp,
+        fee_sats=consol_tx.fee_sats,
+        vsize=consol_tx.vsize,
+        inputs=[
+            TxInput(0, "wp_alert_round", 0, "bc1qal_out_0", pool, "v0_p2wpkh"),
+            TxInput(1, "wp_alert_round", 1, "bc1qal_out_1", pool, "v0_p2wpkh"),
+        ],
+        outputs=consol_tx.outputs,
+    )
+    cfg = Settings(
+        database_path=str(tmp_path / "alerts.db"),
+        enable_background_sync=False,
+        enable_public_attribution_sync=False,
+        enable_publicaml_enrichment=False,
+        enable_premix_provenance=False,
+        enable_gradual_backfill=False,
+        initial_sync_blocks=2,
+    )
+    app = create_app(
+        settings=cfg,
+        provider_override=ConsolidationMockProvider(
+            blocks={
+                870910: NormalizedBlock(870910, "ha10", 1732691000, 1, [wp_round]),
+                870911: NormalizedBlock(870911, "ha11", 1732691600, 1, [consol_tx]),
+            }
+        ),
+    )
+
+    with TestClient(app) as client:
+        lbl = client.post(
+            "/api/labels",
+            json={
+                "address": flagged_in,
+                "entity_name": "Lazarus Group",
+                "category": "sanction",
+                "is_flagged": True,
+            },
+        )
+        assert lbl.status_code == 201
+        client.post("/api/sync/trigger", json={"max_blocks": 2})
+
+        res = client.get("/api/alerts?mixer=whirlpool")
+        assert res.status_code == 200
+        body = res.json()
+        kinds = {item["kind"] for item in body["items"]}
+        assert "flagged_inflow" in kinds
+        assert "postmix_consolidation" in kinds
+        assert body["critical_count"] == 1

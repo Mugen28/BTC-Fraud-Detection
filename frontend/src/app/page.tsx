@@ -14,6 +14,7 @@ import { TopNav } from "@/components/TopNav";
 import { TracerDrawer } from "@/components/TracerDrawer";
 import { api } from "@/lib/api";
 import type {
+  AlertItem,
   CandidateRound,
   ChartPoint,
   DepositItem,
@@ -53,6 +54,7 @@ export default function DashboardPage() {
   const [exits, setExits] = useState<ExitBreakdown | null>(null);
   const [candidates, setCandidates] = useState<CandidateRound[]>([]);
   const [coordinators, setCoordinators] = useState<DiscoveredCoordinator[]>([]);
+  const [alerts, setAlerts] = useState<AlertItem[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [isSyncingNow, setIsSyncingNow] = useState(false);
@@ -63,7 +65,7 @@ export default function DashboardPage() {
   const loadAll = useCallback(async () => {
     try {
       setApiError(null);
-      const [h, ov, ch, rds, deps, wds, flg, ex, cands, coords] = await Promise.all([
+      const [h, ov, ch, rds, deps, wds, flg, ex, cands, coords, alrt] = await Promise.all([
         api.getHealth(),
         api.getOverview(activeMixer),
         api.getCharts(activeMixer, bucket, selectedRange.startTs, selectedRange.endTs),
@@ -90,6 +92,7 @@ export default function DashboardPage() {
         api.getExits(activeMixer),
         api.getDiscoveryCandidates(),
         api.getDiscoveredCoordinators(2),
+        api.getAlerts(activeMixer, 25),
       ]);
 
       setHealth(h);
@@ -103,6 +106,7 @@ export default function DashboardPage() {
       setExits(ex);
       setCandidates(cands.items);
       setCoordinators(coords.items);
+      setAlerts(alrt.items);
     } catch (err: unknown) {
       setApiError(err instanceof Error ? err.message : "Unable to connect to backend API");
     } finally {
@@ -186,6 +190,14 @@ export default function DashboardPage() {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           health={health}
+          alerts={alerts}
+          isSyncingNow={isSyncingNow}
+          onSelectAlert={(alert) => {
+            if (alert.entity_name) {
+              setSelectedEntity(alert.entity_name);
+            }
+            setActiveSection(alert.action_section);
+          }}
           onOpenLabelsModal={() => setLabelsModalOpen(true)}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           onTriggerSync={handleTriggerSync}

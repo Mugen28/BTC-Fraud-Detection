@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, Menu, Search, Tags } from "lucide-react";
-import type { HealthStatus, MixerSlug } from "@/lib/types";
+import { AlertsPopover } from "@/components/AlertsPopover";
+import type { AlertItem, HealthStatus, MixerSlug } from "@/lib/types";
 
 interface TopNavProps {
   activeMixer: MixerSlug;
@@ -10,6 +11,9 @@ interface TopNavProps {
   searchQuery: string;
   onSearchChange: (val: string) => void;
   health: HealthStatus | null;
+  alerts: AlertItem[];
+  isSyncingNow: boolean;
+  onSelectAlert: (alert: AlertItem) => void;
   onOpenLabelsModal: () => void;
   onOpenMobileSidebar: () => void;
   onTriggerSync: () => void;
@@ -21,22 +25,54 @@ export function TopNav({
   searchQuery,
   onSearchChange,
   health,
+  alerts,
+  isSyncingNow,
+  onSelectAlert,
   onOpenLabelsModal,
   onOpenMobileSidebar,
   onTriggerSync,
 }: TopNavProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const alertsWrapRef = useRef<HTMLDivElement | null>(null);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [readAlertIds, setReadAlertIds] = useState<Set<string>>(() => new Set());
+
+  const unreadAlerts = alerts.filter((a) => !readAlertIds.has(a.id));
+  const hasCritical = unreadAlerts.some(
+    (a) => a.severity === "critical" || a.severity === "high",
+  );
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         inputRef.current?.focus();
+      } else if (e.key === "Escape") {
+        setAlertsOpen(false);
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (alertsWrapRef.current && !alertsWrapRef.current.contains(e.target as Node)) {
+        setAlertsOpen(false);
       }
     };
     window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, []);
+
+  const handleMarkAllRead = () => {
+    setReadAlertIds(new Set(alerts.map((a) => a.id)));
+  };
+
+  const handleAlertClick = (alert: AlertItem) => {
+    setReadAlertIds((prev) => new Set([...prev, alert.id]));
+    setAlertsOpen(false);
+    onSelectAlert(alert);
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#EAECEF] bg-white/95 backdrop-blur-xs">
@@ -104,18 +140,44 @@ export function TopNav({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onTriggerSync}
-            title="Sync latest blocks"
-            aria-label="Sync latest blocks"
-            className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#EAECEF] bg-white text-[#111214] transition-colors hover:bg-[#F3F4F6]"
-          >
-            <Bell className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-            {health?.is_syncing && (
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#111214]" />
-            )}
-          </button>
+          <div ref={alertsWrapRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setAlertsOpen((prev) => !prev)}
+              title="View live security and mixer alerts"
+              aria-label="Open live alerts"
+              aria-expanded={alertsOpen}
+              aria-haspopup="dialog"
+              className={`relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors ${
+                alertsOpen
+                  ? "border-[#111214] bg-[#111214] text-white"
+                  : "border-[#EAECEF] bg-white text-[#111214] hover:bg-[#F3F4F6]"
+              }`}
+            >
+              <Bell className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+              {unreadAlerts.length > 0 && (
+                <span
+                  className={`absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 font-mono-data text-[9px] font-bold text-white ${
+                    hasCritical ? "bg-rose-600" : "bg-[#111214]"
+                  }`}
+                >
+                  {unreadAlerts.length > 9 ? "9+" : unreadAlerts.length}
+                </span>
+              )}
+            </button>
+
+            <AlertsPopover
+              open={alertsOpen}
+              alerts={alerts}
+              readIds={readAlertIds}
+              health={health}
+              isSyncingNow={isSyncingNow}
+              onClose={() => setAlertsOpen(false)}
+              onMarkAllRead={handleMarkAllRead}
+              onSelectAlert={handleAlertClick}
+              onTriggerSync={onTriggerSync}
+            />
+          </div>
 
           <button
             type="button"

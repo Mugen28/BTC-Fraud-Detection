@@ -44,6 +44,7 @@ All endpoints return JSON. Interactive OpenAPI docs are available at `/docs`.
 | `POST` | `/api/sync/backfill` | Politely step historical block indexing downward (`blocks` older than `lowest_indexed_block`) |
 | `GET` | `/api/discovery/candidates` | List emerging/new CoinJoin candidates outside Wasabi & Whirlpool rules |
 | `GET` | `/api/discovery/coordinators` | List recurring fee-sink addresses indicating potential new mixer coordinators |
+| `GET` | `/api/alerts` | Real-time security alerts (flagged inflows, post-mix consolidations, coordinator sinks, sync warnings) |
 | `POST` | `/api/attribution/enrich-publicaml` | Query keyless PublicAML v2 for unlabeled addresses seen in rounds |
 | `POST` | `/api/attribution/trace-premix` | Trace 1–2 upstream funding hops behind recent unflagged CoinJoin inputs |
 | `POST` | `/api/attribution/sweep-exchanges` | Harvest inbound BTC depositor wallets flowing into curated exchange hot wallets |
