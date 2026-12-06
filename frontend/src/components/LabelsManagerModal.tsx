@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { GitFork, Plus, Radar, RefreshCw, Sparkles, Tags, Trash2, X } from "lucide-react";
+import { CopyableText } from "@/components/CopyableText";
 import { api } from "@/lib/api";
-import { formatFullDateTime, formatRelativeTime, formatTimestamp, shortenHash } from "@/lib/format";
+import { formatFullDateTime, formatRelativeTime, formatTimestamp } from "@/lib/format";
 import type { AddressLabel } from "@/lib/types";
 
 interface LabelsManagerModalProps {
@@ -287,7 +288,7 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
                 {labels.map((lbl) => (
                   <tr key={lbl.address} className="hover:bg-[#FAFAFA]">
                     <td className="px-3.5 py-2.5 font-mono-data text-[11px] text-[#111214]">
-                      {shortenHash(lbl.address, 10, 8)}
+                      <CopyableText value={lbl.address} head={10} tail={8} className="text-[11px]" />
                     </td>
                     <td className="px-3.5 py-2.5 font-medium text-[#111214]">
                       {lbl.entity_name}

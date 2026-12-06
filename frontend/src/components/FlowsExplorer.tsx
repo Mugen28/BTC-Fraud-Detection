@@ -9,6 +9,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
+import { CopyableText } from "@/components/CopyableText";
 import {
   formatBtc,
   formatDeltaAmount,
@@ -16,7 +17,6 @@ import {
   formatFullDateTime,
   formatRelativeTime,
   formatTimestamp,
-  shortenHash,
 } from "@/lib/format";
 import type { DepositItem, WithdrawalItem } from "@/lib/types";
 
@@ -138,9 +138,13 @@ export function FlowsExplorer({
               <Pin className="h-3 w-3" aria-hidden="true" />
               PINNED DEPOSIT
             </span>
-            <span className="font-mono-data text-white">
-              {shortenHash(pinnedDetails.address, 10, 8)}
-            </span>
+            <CopyableText
+              value={pinnedDetails.address}
+              head={10}
+              tail={8}
+              variant="dark"
+              className="text-xs"
+            />
             {pinnedDetails.entity_name && (
               <span className="rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white">
                 {pinnedDetails.entity_name}
@@ -149,8 +153,16 @@ export function FlowsExplorer({
             <span className="font-mono-data font-semibold text-emerald-400">
               {formatBtc(pinnedDetails.value_btc, 6)}
             </span>
-            <span className="text-zinc-400">
-              Round {shortenHash(pinnedDetails.round_txid, 8, 6)} · {formatTimestamp(pinnedDetails.timestamp)}
+            <span className="inline-flex items-center gap-1 text-zinc-400">
+              <CopyableText
+                value={pinnedDetails.round_txid}
+                prefix="Round "
+                head={8}
+                tail={6}
+                variant="dark"
+                className="text-xs text-zinc-300"
+              />
+              <span>· {formatTimestamp(pinnedDetails.timestamp)}</span>
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -221,9 +233,12 @@ export function FlowsExplorer({
                         </td>
                         <td className="px-3 py-3">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono-data text-[11px] font-medium text-[#111214]">
-                              {shortenHash(dep.address, 8, 6)}
-                            </span>
+                            <CopyableText
+                              value={dep.address}
+                              head={8}
+                              tail={6}
+                              className="text-[11px] font-medium"
+                            />
                             {dep.entity_name && (
                               <span
                                 className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
@@ -325,9 +340,12 @@ export function FlowsExplorer({
                     >
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-mono-data text-[11px] font-medium text-[#111214]">
-                            {shortenHash(w.address, 8, 6)}
-                          </span>
+                          <CopyableText
+                            value={w.address}
+                            head={8}
+                            tail={6}
+                            className="text-[11px] font-medium"
+                          />
                           {w.is_unique_amount && (
                             <span
                               className="inline-flex items-center gap-1 rounded-md border border-[#EAECEF] bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] font-semibold text-[#111214]"
@@ -389,8 +407,18 @@ export function FlowsExplorer({
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-right font-mono-data text-[11px]">
                             {w.is_spent ? (
-                              <span className="text-[#4B5563]">
-                                Spent {w.exit_address ? `(${shortenHash(w.exit_address, 5, 4)})` : ""}
+                              <span className="inline-flex items-center justify-end gap-1 text-[#4B5563]">
+                                <span>Spent</span>
+                                {w.exit_address && (
+                                  <CopyableText
+                                    value={w.exit_address}
+                                    prefix="("
+                                    suffix=")"
+                                    head={5}
+                                    tail={4}
+                                    className="text-[11px] text-[#4B5563]"
+                                  />
+                                )}
                               </span>
                             ) : (
                               <span className="font-medium text-emerald-600">Unspent</span>

@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { GitFork, X } from "lucide-react";
+import { CopyableText } from "@/components/CopyableText";
 import { api } from "@/lib/api";
-import { formatBtc, formatFullDateTime, formatTimestamp, shortenHash } from "@/lib/format";
+import { formatBtc, formatFullDateTime, formatTimestamp } from "@/lib/format";
 import type { TracerGraph, TracerNode } from "@/lib/types";
 
 interface TracerDrawerProps {
@@ -81,8 +82,14 @@ export function TracerDrawer({ roundTxid, pinVin, onClose }: TracerDrawerProps) 
               <h3 className="text-sm font-semibold text-[#111214]">
                 Tracer &amp; Visualizer Flow Graph
               </h3>
-              <p className="font-mono-data text-[11px] text-[#6B7280]">
-                Round {shortenHash(roundTxid, 14, 10)}
+              <p className="inline-flex flex-wrap items-center gap-1 font-mono-data text-[11px] text-[#6B7280]">
+                <CopyableText
+                  value={roundTxid}
+                  prefix="Round "
+                  head={14}
+                  tail={10}
+                  className="text-[11px] text-[#6B7280]"
+                />
                 {graph?.round ? (
                   <>
                     {" "}

@@ -1,6 +1,7 @@
 "use client";
 
 import { GitFork, Layers, MoreHorizontal } from "lucide-react";
+import { CopyableText } from "@/components/CopyableText";
 import { formatBtc, formatFullDateTime, formatRelativeTime, formatTimestamp, shortenHash } from "@/lib/format";
 import type { MixingRound } from "@/lib/types";
 
@@ -49,14 +50,17 @@ export function RoundsTable({ rounds, onOpenTracer }: RoundsTableProps) {
               rounds.map((r) => (
                 <tr key={r.txid} className="transition-colors hover:bg-[#FAFAFA]">
                   <td className="whitespace-nowrap px-4 py-3.5 font-mono-data font-medium text-[#111214]">
-                    <a
-                      href={`https://mempool.space/tx/${r.txid}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="hover:underline"
-                    >
-                      {shortenHash(r.txid, 10, 8)}
-                    </a>
+                    <div className="inline-flex items-center gap-1">
+                      <a
+                        href={`https://mempool.space/tx/${r.txid}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:underline"
+                      >
+                        {shortenHash(r.txid, 10, 8)}
+                      </a>
+                      <CopyableText value={r.txid} iconOnly />
+                    </div>
                   </td>
                   <td
                     className="whitespace-nowrap px-3 py-3.5 font-mono-data text-[11px] text-[#6B7280]"

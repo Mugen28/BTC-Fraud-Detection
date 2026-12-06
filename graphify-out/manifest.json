@@ -258,10 +258,10 @@
     "semantic_hash": "f8fd8282faf6a08cbb83076792397d15"
   },
   "frontend/next-env.d.ts": {
-    "mtime": 1796570466.9666078,
-    "seen": 1796571625.970975,
-    "ast_hash": "37f3fd4f68513d9bc36e96afede09648",
-    "semantic_hash": "37f3fd4f68513d9bc36e96afede09648"
+    "mtime": 1796571970.46629,
+    "seen": 1796571977.908181,
+    "ast_hash": "ba64ff7d54714a8f64db89b1003207d8",
+    "semantic_hash": "ba64ff7d54714a8f64db89b1003207d8"
   },
   "frontend/next.config.ts": {
     "mtime": 1796556184.6653328,
@@ -318,10 +318,10 @@
     "semantic_hash": "87fd24f674afa3a71db5b181bfd93e8d"
   },
   "frontend/src/components/DiscoveryPanel.tsx": {
-    "mtime": 1796555673.7955918,
-    "seen": 1796558693.763218,
-    "ast_hash": "4c4eaf73e11291174066762c54055680",
-    "semantic_hash": "4c4eaf73e11291174066762c54055680"
+    "mtime": 1796571933.8548605,
+    "seen": 1796571977.9083788,
+    "ast_hash": "54de3dddfb5c9f9aafd310f895ff3326",
+    "semantic_hash": "54de3dddfb5c9f9aafd310f895ff3326"
   },
   "frontend/src/components/ExitBreakdownPanel.tsx": {
     "mtime": 1796550794.7422028,
@@ -336,10 +336,10 @@
     "semantic_hash": "aa0f0c435e9dd3f7e01009b7e3178e5a"
   },
   "frontend/src/components/FlowsExplorer.tsx": {
-    "mtime": 1796555655.8395774,
-    "seen": 1796558693.7632189,
-    "ast_hash": "ab7ab2ea42a2b41f212b51ecf877a501",
-    "semantic_hash": "ab7ab2ea42a2b41f212b51ecf877a501"
+    "mtime": 1796571921.255425,
+    "seen": 1796571977.908421,
+    "ast_hash": "d2b7d36b87b0d4d8a7c1598b47f56fda",
+    "semantic_hash": "d2b7d36b87b0d4d8a7c1598b47f56fda"
   },
   "frontend/src/components/KpiStrip.tsx": {
     "mtime": 1796551282.893651,
@@ -348,10 +348,10 @@
     "semantic_hash": "4f6b24d7a096193382153611ee896f0b"
   },
   "frontend/src/components/LabelsManagerModal.tsx": {
-    "mtime": 1796570170.7348473,
-    "seen": 1796570263.321111,
-    "ast_hash": "12ef7a4c2affbad13fa2dd1676521463",
-    "semantic_hash": "12ef7a4c2affbad13fa2dd1676521463"
+    "mtime": 1796571933.9382784,
+    "seen": 1796571977.908442,
+    "ast_hash": "16bfc4a0db516ba19e142ec90a263774",
+    "semantic_hash": "16bfc4a0db516ba19e142ec90a263774"
   },
   "frontend/src/components/MixerCharts.tsx": {
     "mtime": 1796551282.9104235,
@@ -360,10 +360,10 @@
     "semantic_hash": "7de4963896a7a30371ee37e836970b9f"
   },
   "frontend/src/components/RoundsTable.tsx": {
-    "mtime": 1796555673.6708424,
-    "seen": 1796558693.763221,
-    "ast_hash": "bd5b4c997eca5dcb2f5875555f2fd712",
-    "semantic_hash": "bd5b4c997eca5dcb2f5875555f2fd712"
+    "mtime": 1796571934.0075858,
+    "seen": 1796571977.908462,
+    "ast_hash": "5e25fb001688371873999a3b538ac5f3",
+    "semantic_hash": "5e25fb001688371873999a3b538ac5f3"
   },
   "frontend/src/components/Sidebar.tsx": {
     "mtime": 1796570170.5858884,
@@ -378,10 +378,10 @@
     "semantic_hash": "6450b61beefa79903e215a1063622706"
   },
   "frontend/src/components/TracerDrawer.tsx": {
-    "mtime": 1796555655.574006,
-    "seen": 1796558693.763223,
-    "ast_hash": "ebef586b1dfdb331c846ee460bf28e0c",
-    "semantic_hash": "ebef586b1dfdb331c846ee460bf28e0c"
+    "mtime": 1796571934.0828865,
+    "seen": 1796571977.908503,
+    "ast_hash": "1b241c792d01125b9df0d561d48a2afa",
+    "semantic_hash": "1b241c792d01125b9df0d561d48a2afa"
   },
   "frontend/src/lib/api.ts": {
     "mtime": 1796570170.5635736,
@@ -568,5 +568,17 @@
     "seen": 1796571625.970795,
     "ast_hash": "fec285f307e6330ee3df9222243f5d8e",
     "semantic_hash": "fec285f307e6330ee3df9222243f5d8e"
+  },
+  "frontend/src/__tests__/copyable.test.tsx": {
+    "mtime": 1796571957.8556309,
+    "seen": 1796571977.908235,
+    "ast_hash": "bda19cd2941b3077730c8a1489263496",
+    "semantic_hash": "bda19cd2941b3077730c8a1489263496"
+  },
+  "frontend/src/components/CopyableText.tsx": {
+    "mtime": 1796571921.0812075,
+    "seen": 1796571977.9083781,
+    "ast_hash": "ee545f9e508bf1dacb1e6985164ee863",
+    "semantic_hash": "ee545f9e508bf1dacb1e6985164ee863"
   }
 }

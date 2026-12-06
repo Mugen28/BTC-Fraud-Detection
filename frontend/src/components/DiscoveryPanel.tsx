@@ -1,6 +1,7 @@
 "use client";
 
 import { Compass, PlusCircle, Radio } from "lucide-react";
+import { CopyableText } from "@/components/CopyableText";
 import { formatBtc, formatFullDateTime, formatRelativeTime, formatTimestamp, shortenHash } from "@/lib/format";
 import type { CandidateRound, DiscoveredCoordinator } from "@/lib/types";
 
@@ -63,7 +64,12 @@ export function DiscoveryPanel({
                 {coordinators.map((coord) => (
                   <tr key={`${coord.address}-${coord.candidate_kind}`} className="hover:bg-[#FAFAFA]">
                     <td className="px-4 py-3 font-mono-data font-medium text-[#111214]">
-                      {shortenHash(coord.address, 12, 8)}
+                      <CopyableText
+                        value={coord.address}
+                        head={12}
+                        tail={8}
+                        className="text-xs font-medium"
+                      />
                     </td>
                     <td className="px-3 py-3 text-[#374151]">
                       {KIND_LABELS[coord.candidate_kind] || coord.candidate_kind}
@@ -150,14 +156,17 @@ export function DiscoveryPanel({
                 candidates.map((c) => (
                   <tr key={c.txid} className="hover:bg-[#FAFAFA]">
                     <td className="whitespace-nowrap px-4 py-3 font-mono-data font-medium text-[#111214]">
-                      <a
-                        href={`https://mempool.space/tx/${c.txid}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hover:underline"
-                      >
-                        {shortenHash(c.txid, 10, 8)}
-                      </a>
+                      <div className="inline-flex items-center gap-1">
+                        <a
+                          href={`https://mempool.space/tx/${c.txid}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="hover:underline"
+                        >
+                          {shortenHash(c.txid, 10, 8)}
+                        </a>
+                        <CopyableText value={c.txid} iconOnly />
+                      </div>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3">
                       <span className="rounded-md border border-[#EAECEF] bg-[#F7F8FA] px-2 py-0.5 text-[11px] font-medium text-[#111214]">
