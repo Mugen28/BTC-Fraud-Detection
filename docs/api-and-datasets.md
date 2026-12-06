@@ -15,6 +15,7 @@
 
 ### Rate Limit & Offline Resilience
 - Attribution syncers run asynchronously with timeout & error isolation. If an external source is temporarily unreachable, existing cached labels in SQLite plus built-in seed labels continue serving requests without interruption.
+- **PublicAML v2 Guardrails:** Batches at most `10` addresses per request (`1.0s` delay between batches), caches empty lookup results in `sync_meta` (`publicaml_checked_addrs`, 24h TTL) so unknown addresses are not re-queried on every poll, and enters a cooldown window (`publicaml_cooldown_until`, respecting `Retry-After`, default `900s`) automatically on HTTP `429`.
 
 ---
 

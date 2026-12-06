@@ -133,7 +133,7 @@ class SyncService:
 
                 publicaml_res = None
                 if self.enable_publicaml_enrichment and self.attribution_service is not None:
-                    publicaml_res = await self.attribution_service.enrich_unknown_round_addresses(limit=25)
+                    publicaml_res = await self.attribution_service.enrich_unknown_round_addresses(limit=10)
 
                 await self.repo.set_meta("last_block_sync_ts", str(int(time.time())))
                 return {

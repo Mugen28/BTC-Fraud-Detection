@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from pathlib import Path
@@ -12,7 +13,12 @@ import httpx
 from app.attribution.arkm_importer import load_arkm_crawler_labels
 from app.attribution.btc_sweeper import sweep_bitcoin_hot_wallets
 from app.attribution.ofac import fetch_ofac_labels
-from app.attribution.publicaml import PUBLICAML_V2_URL, enrich_addresses_via_publicaml
+from app.attribution.publicaml import (
+    DEFAULT_PUBLICAML_COOLDOWN_SECONDS,
+    PUBLICAML_V2_URL,
+    PublicAMLRatelimitError,
+    enrich_addresses_via_publicaml,
+)
 from app.attribution.ransomwhere import fetch_ransomwhere_labels
 from app.attribution.seed_labels import SEED_LABELS
 from app.attribution.tagpacks import fetch_curated_tagpacks
@@ -29,10 +35,14 @@ class AttributionService:
         repo: MixerRepository,
         ttl_hours: int = 24,
         publicaml_url: str = PUBLICAML_V2_URL,
+        publicaml_recheck_ttl_hours: int = 24,
+        publicaml_cooldown_seconds: int = DEFAULT_PUBLICAML_COOLDOWN_SECONDS,
     ) -> None:
         self.repo = repo
         self.ttl_seconds = ttl_hours * 3600
         self.publicaml_url = publicaml_url
+        self.publicaml_recheck_ttl_seconds = publicaml_recheck_ttl_hours * 3600
+        self.publicaml_cooldown_seconds = publicaml_cooldown_seconds
 
     async def ensure_seed_labels(self) -> int:
         """Insert baseline seed labels idempotently."""
@@ -87,9 +97,63 @@ class AttributionService:
         stats["status"] = "completed"
         return stats
 
-    async def enrich_unknown_round_addresses(self, limit: int = 50) -> dict[str, Any]:
-        """Query keyless PublicAML v2 for unlabeled addresses seen in CoinJoin rounds."""
-        addrs = await self.repo.get_unlabeled_round_addresses(limit=limit)
+    async def _load_publicaml_checked_map(self, now: int) -> dict[str, int]:
+        raw = await self.repo.get_meta("publicaml_checked_addrs")
+        if not raw:
+            return {}
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            return {}
+        if not isinstance(data, dict):
+            return {}
+        cutoff = now - self.publicaml_recheck_ttl_seconds
+        fresh = {
+            str(k): int(v)
+            for k, v in data.items()
+            if isinstance(v, (int, float)) and int(v) >= cutoff
+        }
+        return fresh
+
+    async def _save_publicaml_checked_map(self, checked: dict[str, int]) -> None:
+        # Keep most recent 2000 entries to prevent unbounded sync_meta growth
+        if len(checked) > 2000:
+            top = sorted(checked.items(), key=lambda kv: kv[1], reverse=True)[:2000]
+            checked = dict(top)
+        await self.repo.set_meta("publicaml_checked_addrs", json.dumps(checked))
+
+    async def enrich_unknown_round_addresses(
+        self,
+        limit: int = 10,
+        force: bool = False,
+    ) -> dict[str, Any]:
+        """Query keyless PublicAML v2 with 429 cooldown & negative-lookup caching."""
+        now = int(time.time())
+        if not force:
+            cooldown_raw = await self.repo.get_meta("publicaml_cooldown_until")
+            if cooldown_raw is not None:
+                try:
+                    cooldown_until = int(cooldown_raw)
+                except ValueError:
+                    cooldown_until = 0
+                if cooldown_until > now:
+                    return {
+                        "status": "cooldown",
+                        "retry_after_seconds": cooldown_until - now,
+                        "queried": 0,
+                        "labeled": 0,
+                    }
+
+        candidates = await self.repo.get_unlabeled_round_addresses(limit=max(limit * 4, 50))
+        if not candidates:
+            return {"status": "nothing_to_enrich", "queried": 0, "labeled": 0}
+
+        checked_map = await self._load_publicaml_checked_map(now)
+        if force:
+            addrs = candidates[:limit]
+        else:
+            addrs = [a for a in candidates if a not in checked_map][:limit]
+
         if not addrs:
             return {"status": "nothing_to_enrich", "queried": 0, "labeled": 0}
 
@@ -102,10 +166,28 @@ class AttributionService:
                     client,
                     addrs,
                     url=self.publicaml_url,
+                    batch_size=10,
                 )
+        except PublicAMLRatelimitError as exc:
+            cooldown_secs = max(self.publicaml_cooldown_seconds, exc.retry_after_seconds)
+            await self.repo.set_meta("publicaml_cooldown_until", str(now + cooldown_secs))
+            logger.warning(
+                "PublicAML v2 rate-limited (HTTP 429); pausing enrichment for %ss",
+                cooldown_secs,
+            )
+            return {
+                "status": "rate_limited",
+                "retry_after_seconds": cooldown_secs,
+                "queried": len(addrs),
+                "labeled": 0,
+            }
         except (httpx.HTTPError, ValueError) as exc:
             logger.warning("PublicAML enrichment failed: %s", exc)
             return {"status": "error", "queried": len(addrs), "labeled": 0, "error": str(exc)}
+
+        for addr in addrs:
+            checked_map[addr] = now
+        await self._save_publicaml_checked_map(checked_map)
 
         saved = await self.repo.upsert_labels(labels)
         return {"status": "ok", "queried": len(addrs), "labeled": saved}

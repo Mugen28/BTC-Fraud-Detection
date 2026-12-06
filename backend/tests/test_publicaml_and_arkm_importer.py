@@ -15,6 +15,8 @@ from app.attribution.publicaml import enrich_addresses_via_publicaml, parse_publ
 from app.attribution.seed_labels import load_bundled_seed_labels
 from app.attribution.service import AttributionService
 from app.db import MixerRepository
+from app.detectors import WhirlpoolDetector
+from tests.conftest import make_tx
 
 
 def test_parse_publicaml_v2_entity_sanction_and_cex() -> None:
@@ -197,3 +199,62 @@ async def test_btc_sweeper_extracts_inbound_and_skips_self_spend() -> None:
     assert counts["Nobitex.ir"] == 1
     assert len(labels) == 1
     assert labels[0]["address"] == "bc1qdepositor1"
+
+
+@respx.mock
+async def test_publicaml_429_triggers_cooldown_and_skips_repeat_calls(
+    repo: MixerRepository,
+) -> None:
+    tx = make_tx(
+        txid="wp_rate_limit_tx",
+        inputs=[(f"bc1qwpin_rl_{i}", 1_010_000 if i == 0 else 1_000_000, i, "v0_p2wpkh") for i in range(5)],
+        outputs=[(f"bc1qwpout_rl_{i}", 1_000_000, "v0_p2wpkh") for i in range(5)],
+    )
+    det = WhirlpoolDetector().detect(tx)
+    assert det is not None
+    await repo.save_detected_round(det, tx)
+
+    route = respx.post("https://intelapi.publicaml.org/v2/enrich").mock(
+        return_value=httpx.Response(429, headers={"Retry-After": "1200"})
+    )
+    svc = AttributionService(repo)
+    first = await svc.enrich_unknown_round_addresses(limit=10)
+    assert first["status"] == "rate_limited"
+    assert first["retry_after_seconds"] == 1200
+    assert route.call_count == 1
+
+    # Next sync cycle stays in cooldown without hitting PublicAML again
+    second = await svc.enrich_unknown_round_addresses(limit=10)
+    assert second["status"] == "cooldown"
+    assert second["queried"] == 0
+    assert route.call_count == 1
+
+
+@respx.mock
+async def test_publicaml_negative_lookup_cache_prevents_recheck_spam(
+    repo: MixerRepository,
+) -> None:
+    tx = make_tx(
+        txid="wp_neg_cache_tx",
+        inputs=[(f"bc1qwpin_nc_{i}", 1_010_000 if i == 0 else 1_000_000, i, "v0_p2wpkh") for i in range(5)],
+        outputs=[(f"bc1qwpout_nc_{i}", 1_000_000, "v0_p2wpkh") for i in range(5)],
+    )
+    det = WhirlpoolDetector().detect(tx)
+    assert det is not None
+    await repo.save_detected_round(det, tx)
+
+    route = respx.post("https://intelapi.publicaml.org/v2/enrich").mock(
+        return_value=httpx.Response(200, json={"entities": []})
+    )
+    svc = AttributionService(repo)
+    first = await svc.enrich_unknown_round_addresses(limit=10)
+    assert first["status"] == "ok"
+    assert first["queried"] == 10
+    assert first["labeled"] == 0
+    assert route.call_count == 1
+
+    # Already checked within 24h -> skipped cleanly without hitting PublicAML
+    second = await svc.enrich_unknown_round_addresses(limit=10)
+    assert second["status"] == "nothing_to_enrich"
+    assert second["queried"] == 0
+    assert route.call_count == 1

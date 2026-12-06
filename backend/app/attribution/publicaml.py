@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import httpx
 
 PUBLICAML_V2_URL = "https://intelapi.publicaml.org/v2/enrich"
+DEFAULT_PUBLICAML_COOLDOWN_SECONDS = 900
+
+
+class PublicAMLRatelimitError(httpx.HTTPError):
+    """Raised when PublicAML v2 responds with HTTP 429 Too Many Requests."""
+
+    def __init__(self, message: str, retry_after_seconds: int = DEFAULT_PUBLICAML_COOLDOWN_SECONDS) -> None:
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
 
 FLAGGED_CATEGORIES = frozenset(
     {
@@ -96,24 +106,44 @@ def parse_publicaml_entity(entity: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+def _parse_retry_after(header_val: str | None) -> int:
+    """Parse numeric Retry-After seconds, falling back to DEFAULT_PUBLICAML_COOLDOWN_SECONDS."""
+    if not header_val:
+        return DEFAULT_PUBLICAML_COOLDOWN_SECONDS
+    try:
+        parsed = int(float(header_val.strip()))
+        return max(parsed, 1)
+    except ValueError:
+        return DEFAULT_PUBLICAML_COOLDOWN_SECONDS
+
+
 async def enrich_addresses_via_publicaml(
     client: httpx.AsyncClient,
     addresses: list[str],
     url: str = PUBLICAML_V2_URL,
-    batch_size: int = 25,
+    batch_size: int = 10,
+    chunk_delay_seconds: float = 1.0,
 ) -> list[dict[str, Any]]:
-    """Query PublicAML v2 in batches for BTC addresses and return normalized labels."""
+    """Query PublicAML v2 in polite batches for BTC addresses with HTTP 429 detection."""
     unique_addrs = [a.strip() for a in dict.fromkeys(addresses) if a and a.strip()]
     if not unique_addrs:
         return []
 
     results: list[dict[str, Any]] = []
-    for i in range(0, len(unique_addrs), batch_size):
-        chunk = unique_addrs[i : i + batch_size]
+    chunks = [unique_addrs[i : i + batch_size] for i in range(0, len(unique_addrs), batch_size)]
+    for idx, chunk in enumerate(chunks):
+        if idx > 0 and chunk_delay_seconds > 0:
+            await asyncio.sleep(chunk_delay_seconds)
         payload = {
             "addresses": [{"wallet_address": addr, "chain": "BTC"} for addr in chunk]
         }
         resp = await client.post(url, json=payload)
+        if resp.status_code == 429:
+            retry_after = _parse_retry_after(resp.headers.get("Retry-After"))
+            raise PublicAMLRatelimitError(
+                f"PublicAML v2 rate-limited (HTTP 429), cooldown {retry_after}s",
+                retry_after_seconds=retry_after,
+            )
         resp.raise_for_status()
         body = resp.json()
         for ent in body.get("entities") or []:
