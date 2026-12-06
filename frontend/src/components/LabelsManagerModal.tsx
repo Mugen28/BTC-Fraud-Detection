@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Plus, RefreshCw, Tags, Trash2, X } from "lucide-react";
+import { FolderInput, Plus, RefreshCw, Sparkles, Tags, Trash2, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { shortenHash } from "@/lib/format";
 import type { AddressLabel } from "@/lib/types";
@@ -21,6 +21,9 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
   const [category, setCategory] = useState("hack");
   const [isFlagged, setIsFlagged] = useState(true);
   const [syncingPublic, setSyncingPublic] = useState(false);
+  const [enrichingAml, setEnrichingAml] = useState(false);
+  const [importingArkm, setImportingArkm] = useState(false);
+  const [arkmDir, setArkmDir] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const loadLabels = useCallback(async () => {
@@ -77,6 +80,36 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
     }
   };
 
+  const handleEnrichPublicAml = async () => {
+    setEnrichingAml(true);
+    setStatusMsg(null);
+    try {
+      const res = await api.enrichPublicAml(50);
+      setStatusMsg(`PublicAML checked ${res.queried} addresses, labeled ${res.labeled}.`);
+      await loadLabels();
+      onChanged();
+    } catch (err: unknown) {
+      setStatusMsg(err instanceof Error ? err.message : "PublicAML enrichment failed.");
+    } finally {
+      setEnrichingAml(false);
+    }
+  };
+
+  const handleImportArkm = async () => {
+    setImportingArkm(true);
+    setStatusMsg(null);
+    try {
+      const res = await api.importArkmCrawler(arkmDir.trim() || undefined);
+      setStatusMsg(`Imported ${res.saved} Bitcoin addresses from arkm crawler.`);
+      await loadLabels();
+      onChanged();
+    } catch (err: unknown) {
+      setStatusMsg(err instanceof Error ? err.message : "arkm crawler import failed.");
+    } finally {
+      setImportingArkm(false);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-xs"
@@ -105,21 +138,54 @@ export function LabelsManagerModal({ open, onClose, onChanged }: LabelsManagerMo
         </div>
 
         <div className="space-y-4 overflow-y-auto p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EAECEF] bg-[#F7F8FA] p-3.5 text-xs">
-            <p className="text-[#4B5563]">
-              Sources: <strong className="text-[#111214]">0xB10C OFAC SDN</strong>,{" "}
-              <strong className="text-[#111214]">Ransomwhere</strong>,{" "}
-              <strong className="text-[#111214]">GraphSense TagPacks</strong>.
-            </p>
-            <button
-              type="button"
-              onClick={handleRefreshPublic}
-              disabled={syncingPublic}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#111214] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#27272A] disabled:opacity-60"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${syncingPublic ? "animate-spin" : ""}`} aria-hidden="true" />
-              <span>{syncingPublic ? "Fetching..." : "Refresh Public Lists"}</span>
-            </button>
+          <div className="space-y-3 rounded-xl border border-[#EAECEF] bg-[#F7F8FA] p-3.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[#4B5563]">
+                Sources: <strong className="text-[#111214]">0xB10C OFAC</strong>,{" "}
+                <strong className="text-[#111214]">Ransomwhere</strong>,{" "}
+                <strong className="text-[#111214]">GraphSense</strong>,{" "}
+                <strong className="text-[#111214]">PublicAML v2</strong>.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleEnrichPublicAml}
+                  disabled={enrichingAml}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#EAECEF] bg-white px-3 py-1.5 text-[11px] font-medium text-[#111214] hover:bg-[#F3F4F6] disabled:opacity-60"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{enrichingAml ? "Enriching..." : "Enrich Unknowns (PublicAML)"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRefreshPublic}
+                  disabled={syncingPublic}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#111214] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#27272A] disabled:opacity-60"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncingPublic ? "animate-spin" : ""}`} aria-hidden="true" />
+                  <span>{syncingPublic ? "Fetching..." : "Refresh Public Lists"}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-[#EAECEF] pt-2.5">
+              <input
+                type="text"
+                value={arkmDir}
+                onChange={(e) => setArkmDir(e.target.value)}
+                placeholder="Optional arkm crawler api_output path (uses ARKM_CRAWLER_OUTPUT_DIR if blank)"
+                className="min-w-[220px] flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 font-mono-data text-[11px] text-[#111214] placeholder:text-[#9CA3AF]"
+              />
+              <button
+                type="button"
+                onClick={handleImportArkm}
+                disabled={importingArkm}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#EAECEF] bg-white px-3 py-1.5 text-[11px] font-medium text-[#111214] hover:bg-[#F3F4F6] disabled:opacity-60"
+              >
+                <FolderInput className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{importingArkm ? "Importing..." : "Import arkm crawler"}</span>
+              </button>
+            </div>
           </div>
 
           <form

@@ -180,3 +180,31 @@ export interface AddressLabel {
   notes: string | null;
   updated_at: number;
 }
+
+export interface CandidateRound {
+  txid: string;
+  candidate_kind: string;
+  block_height: number;
+  timestamp: number;
+  input_count: number;
+  output_count: number;
+  equal_denom_count: number;
+  equal_output_ratio: number;
+  top_denom_sats: number;
+  top_denom_btc: number;
+  total_out_sats: number;
+  total_out_btc: number;
+  fee_sink_address: string | null;
+  confidence: number;
+}
+
+export interface DiscoveredCoordinator {
+  address: string;
+  candidate_kind: string;
+  round_count: number;
+  total_volume_sats: number;
+  total_volume_btc: number;
+  last_seen_ts: number;
+  entity_name: string | null;
+  category: string | null;
+}

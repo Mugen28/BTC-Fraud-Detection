@@ -14,7 +14,7 @@ from app.api.routes import router
 from app.attribution.service import AttributionService
 from app.config import Settings, get_settings
 from app.db.repository import MixerRepository
-from app.detectors import WabiSabiDetector, WhirlpoolDetector
+from app.detectors import GenericCoinJoinCandidateDetector, WabiSabiDetector, WhirlpoolDetector
 from app.ingestion import BitcoinRpcProvider, BlockchainProvider, MempoolEsploraProvider
 from app.ingestion.sync_service import SyncService
 
@@ -55,8 +55,17 @@ def create_app(
         await repo.connect()
 
         provider = provider_override or build_provider(cfg)
-        attribution = AttributionService(repo, ttl_hours=cfg.attribution_sync_ttl_hours)
+        attribution = AttributionService(
+            repo,
+            ttl_hours=cfg.attribution_sync_ttl_hours,
+            publicaml_url=cfg.publicaml_api_url,
+        )
         await attribution.ensure_seed_labels()
+        if cfg.arkm_crawler_output_dir:
+            try:
+                await attribution.import_arkm_crawler_directory(cfg.arkm_crawler_output_dir)
+            except FileNotFoundError:
+                logger.warning("ARKM_CRAWLER_OUTPUT_DIR not found: %s", cfg.arkm_crawler_output_dir)
 
         sync_service = SyncService(
             provider=provider,
@@ -66,8 +75,13 @@ def create_app(
                 min_inputs=cfg.min_wabisabi_inputs,
                 min_outputs=cfg.min_wabisabi_outputs,
             ),
+            candidate_detector=GenericCoinJoinCandidateDetector(),
+            attribution_service=attribution,
             initial_sync_blocks=cfg.initial_sync_blocks,
             enable_utxo_enrichment=cfg.enable_utxo_spent_enrichment,
+            enable_new_mixer_discovery=cfg.enable_new_mixer_discovery,
+            enable_cioh_clustering=cfg.enable_cioh_clustering,
+            enable_publicaml_enrichment=cfg.enable_publicaml_enrichment,
         )
 
         app.state.settings = cfg

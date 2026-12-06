@@ -34,6 +34,11 @@ class Settings(BaseSettings):
 
     enable_public_attribution_sync: bool = True
     attribution_sync_ttl_hours: int = 24
+    enable_publicaml_enrichment: bool = True
+    publicaml_api_url: str = "https://intelapi.publicaml.org/v2/enrich"
+    arkm_crawler_output_dir: str = ""
+    enable_cioh_clustering: bool = True
+    enable_new_mixer_discovery: bool = True
 
     min_wabisabi_inputs: int = 15
     min_wabisabi_outputs: int = 20

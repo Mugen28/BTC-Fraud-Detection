@@ -82,6 +82,24 @@ CREATE TABLE IF NOT EXISTS address_labels (
 CREATE INDEX IF NOT EXISTS idx_labels_flagged ON address_labels (is_flagged, entity_name);
 CREATE INDEX IF NOT EXISTS idx_labels_category ON address_labels (category);
 
+CREATE TABLE IF NOT EXISTS mixer_candidates (
+    txid TEXT PRIMARY KEY,
+    candidate_kind TEXT NOT NULL,
+    block_height INTEGER NOT NULL,
+    timestamp INTEGER NOT NULL,
+    input_count INTEGER NOT NULL,
+    output_count INTEGER NOT NULL,
+    equal_denom_count INTEGER NOT NULL,
+    equal_output_ratio REAL NOT NULL,
+    top_denom_sats INTEGER NOT NULL,
+    total_out_sats INTEGER NOT NULL,
+    fee_sink_address TEXT,
+    confidence REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_candidates_ts ON mixer_candidates (timestamp DESC);
+CREATE INDEX IF NOT EXISTS idx_candidates_fee_sink ON mixer_candidates (fee_sink_address);
+
 CREATE TABLE IF NOT EXISTS sync_meta (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,

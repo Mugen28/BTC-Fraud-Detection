@@ -1,7 +1,9 @@
 import type {
   AddressLabel,
+  CandidateRound,
   ChartPoint,
   DepositItem,
+  DiscoveredCoordinator,
   ExitBreakdown,
   FlaggedEntry,
   HealthStatus,
@@ -137,4 +139,32 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ max_blocks: maxBlocks, refresh_attribution: refreshAttribution }),
     }),
+
+  getDiscoveryCandidates: (kind?: string) =>
+    fetchJson<{ items: CandidateRound[] }>(
+      `/api/discovery/candidates${buildQuery({ kind, limit: 100 })}`,
+    ),
+
+  getDiscoveredCoordinators: (minRounds = 2) =>
+    fetchJson<{ items: DiscoveredCoordinator[] }>(
+      `/api/discovery/coordinators${buildQuery({ min_rounds: minRounds })}`,
+    ),
+
+  enrichPublicAml: (limit = 50) =>
+    fetchJson<{ status: string; queried: number; labeled: number; error?: string }>(
+      "/api/attribution/enrich-publicaml",
+      {
+        method: "POST",
+        body: JSON.stringify({ limit }),
+      },
+    ),
+
+  importArkmCrawler: (directory?: string) =>
+    fetchJson<{ status: string; saved: number; sources: Record<string, number> }>(
+      "/api/attribution/import-arkm",
+      {
+        method: "POST",
+        body: JSON.stringify({ directory: directory || null }),
+      },
+    ),
 };

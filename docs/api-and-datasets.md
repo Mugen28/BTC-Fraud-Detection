@@ -9,6 +9,8 @@
 | **0xB10C OFAC List** | Sanctioned BTC addresses | `https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_XBT.json` | Nightly automated extraction from US Treasury OFAC SDN |
 | **Ransomwhere** | Ransomware BTC addresses | `https://api.ransomwhe.re/export` | Public crowdsourced ransomware tracker |
 | **GraphSense TagPacks** | Hacks, darknet, mixers, exchanges | `https://github.com/graphsense/graphsense-tagpacks` | Curated YAML packs (`lazarus.yaml`, `binance_hack.yaml`, `hydra.yaml`, `wasabi_collector.yaml`, `samourai.yaml`, `exchange-wallets-*.yaml`) |
+| **PublicAML v2** | Keyless BTC AML & brand enrichment | `https://intelapi.publicaml.org/v2/enrich` | Free, keyless REST API returning `axes.legal_status`, `axes.actor`, `axes.business` (`cex`, `mixer`), and risk scores |
+| **arkm crawler Exports** | Local exchange & Arkham BTC labels | `ARKM_CRAWLER_OUTPUT_DIR` | Imports `iranian_exchanges_all_wallets.json`, `iranian_exchanges_hot_wallets.json`, `crawler_backup.db`, and saved Arkham JSON observations |
 
 ### Rate Limit & Offline Resilience
 - Attribution syncers run asynchronously with timeout & error isolation. If an external source is temporarily unreachable, existing cached labels in SQLite plus built-in seed labels continue serving requests without interruption.
@@ -34,3 +36,7 @@ All endpoints return JSON. Interactive OpenAPI docs are available at `/docs`.
 | `POST` | `/api/labels` | Add a custom address label / flagged entity |
 | `DELETE` | `/api/labels/{address}` | Remove a custom address label |
 | `POST` | `/api/sync/trigger` | Trigger an immediate incremental block + attribution sync |
+| `GET` | `/api/discovery/candidates` | List emerging/new CoinJoin candidates outside Wasabi & Whirlpool rules |
+| `GET` | `/api/discovery/coordinators` | List recurring fee-sink addresses indicating potential new mixer coordinators |
+| `POST` | `/api/attribution/enrich-publicaml` | Query keyless PublicAML v2 for unlabeled addresses seen in rounds |
+| `POST` | `/api/attribution/import-arkm` | Import Bitcoin wallet & entity labels from an `arkm crawler` output directory |

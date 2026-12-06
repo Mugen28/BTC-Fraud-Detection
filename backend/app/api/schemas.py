@@ -24,3 +24,15 @@ class SyncTriggerRequest(BaseModel):
 
     max_blocks: int = Field(default=3, ge=1, le=50)
     refresh_attribution: bool = False
+
+
+class PublicAmlEnrichRequest(BaseModel):
+    """Parameters for triggering keyless PublicAML v2 enrichment."""
+
+    limit: int = Field(default=50, ge=1, le=200)
+
+
+class ArkmImportRequest(BaseModel):
+    """Optional path override when importing arkm crawler outputs."""
+
+    directory: str | None = None

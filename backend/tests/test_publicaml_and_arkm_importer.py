@@ -1,0 +1,155 @@
+"""Unit and integration tests for PublicAML v2 enrichment and arkm crawler importer."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+import httpx
+import respx
+
+from app.attribution.arkm_importer import load_arkm_crawler_labels
+from app.attribution.publicaml import enrich_addresses_via_publicaml, parse_publicaml_entity
+from app.attribution.service import AttributionService
+from app.db import MixerRepository
+
+
+def test_parse_publicaml_v2_entity_sanction_and_cex() -> None:
+    sanctioned = parse_publicaml_entity(
+        {
+            "wallet_address": "134r8iHv69xdT6p5qVKTsHrcUEuBVZAYak",
+            "axes": {
+                "legal_status": {
+                    "category": "sanction",
+                    "confidence": 0.8,
+                    "source": "ofac:sdn_advanced",
+                    "designation": {"entity_name": "Tian Yinyin"},
+                },
+                "business": {
+                    "category": "cex",
+                    "brand": {"display_name": "CoinCola"},
+                },
+            },
+            "risk": {"aml_score": 100.0},
+        }
+    )
+    assert sanctioned is not None
+    assert sanctioned["entity_name"] == "Tian Yinyin"
+    assert sanctioned["category"] == "sanction"
+    assert sanctioned["is_flagged"] is True
+
+    cex = parse_publicaml_entity(
+        {
+            "wallet_address": "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo",
+            "axes": {
+                "business": {
+                    "category": "cex",
+                    "confidence": 0.9,
+                    "source": "por:binance",
+                    "brand": {"display_name": "Binance"},
+                }
+            },
+        }
+    )
+    assert cex is not None
+    assert cex["entity_name"] == "Binance"
+    assert cex["category"] == "exchange"
+    assert cex["is_flagged"] is False
+
+
+@respx.mock
+async def test_publicaml_batch_enrichment_populates_unlabeled_addresses(
+    repo: MixerRepository,
+) -> None:
+    respx.post("https://intelapi.publicaml.org/v2/enrich").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "entities": [
+                    {
+                        "wallet_address": "bc1qunknown_cex",
+                        "axes": {
+                            "business": {
+                                "category": "cex",
+                                "brand": {"display_name": "Kraken"},
+                            }
+                        },
+                    }
+                ]
+            },
+        )
+    )
+    async with httpx.AsyncClient() as client:
+        labels = await enrich_addresses_via_publicaml(client, ["bc1qunknown_cex", "bc1qno_match"])
+    assert len(labels) == 1
+    assert labels[0]["entity_name"] == "Kraken"
+    await repo.upsert_labels(labels)
+    fetched = await repo.get_labels_by_addresses(["bc1qunknown_cex"])
+    assert fetched["bc1qunknown_cex"]["category"] == "exchange"
+
+
+async def test_arkm_crawler_importer_reads_json_sqlite_and_observations(
+    tmp_path: Path,
+    repo: MixerRepository,
+) -> None:
+    # 1. iranian_exchanges_all_wallets.json
+    (tmp_path / "iranian_exchanges_all_wallets.json").write_text(
+        json.dumps(
+            {
+                "targets": {
+                    "nobitex": {
+                        "entity_name": "Nobitex",
+                        "wallets": [
+                            {"chain": "bitcoin", "address": "bc1qnobitexbtc000000000000000000", "label": "Hot"},
+                            {"chain": "tron", "address": "TTronIgnored11111111111111111111"},
+                        ],
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    # 2. crawler_backup.db
+    dbp = tmp_path / "crawler_backup.db"
+    con = sqlite3.connect(dbp)
+    con.execute("CREATE TABLE wallets (address TEXT, chain TEXT, exchange_id TEXT)")
+    con.execute("INSERT INTO wallets VALUES ('bc1qwallexbtc00000000000000000000', 'bitcoin', 'Wallex')")
+    con.commit()
+    con.close()
+
+    # 3. Arkham *_transfers.json export
+    qdir = tmp_path / "queries"
+    qdir.mkdir()
+    (qdir / "lazarus_transfers.json").write_text(
+        json.dumps(
+            {
+                "transfers": [
+                    {
+                        "chain": "bitcoin",
+                        "fromAddress": {
+                            "address": "1HackArkmObs111111111111111111111",
+                            "arkhamEntity": {"name": "Lazarus Group", "type": "hack"},
+                        },
+                        "toAddress": {"address": "bc1qcounterparty_unlabeled"},
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    _labels, counts = load_arkm_crawler_labels(tmp_path)
+    assert counts["iranian_exchanges_all_wallets"] == 1
+    assert counts["crawler_backup_db"] == 1
+    assert counts["arkham_exports"] == 1
+    assert counts["unique_btc_addresses"] == 3
+
+    svc = AttributionService(repo)
+    res = await svc.import_arkm_crawler_directory(tmp_path)
+    assert res["saved"] == 3
+    by_addr = await repo.get_labels_by_addresses(
+        ["bc1qnobitexbtc000000000000000000", "1HackArkmObs111111111111111111111"]
+    )
+    assert by_addr["bc1qnobitexbtc000000000000000000"]["entity_name"] == "Nobitex"
+    assert by_addr["1HackArkmObs111111111111111111111"]["is_flagged"] == 1

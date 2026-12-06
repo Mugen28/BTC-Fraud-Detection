@@ -67,3 +67,18 @@ When an investigator pins an input deposit `(txid, vin, value_in, time_in)`:
 ### Limitations
 - CoinJoin rounds intentionally break deterministic 1-to-1 links; `Δ AMOUNT` and `Δ TIME` provide probabilistic investigative leads, **not** cryptographic proof of ownership.
 - Cross-round consolidation (post-mix merges) and multi-output decomposition in WabiSabi mean a single deposit may split into multiple standard denominations whose sum approximates `value_in - fee`.
+
+---
+
+## 4. New Mixer Discovery & CIOH Expansion (`discovery.py` & `clustering.py`)
+
+### Protocol-Agnostic CoinJoin Candidate Detection (`GenericCoinJoinCandidateDetector`)
+Transactions not matched by `WhirlpoolDetector` or `WabiSabiDetector` are evaluated for emerging CoinJoin structures:
+- `input_count >= 5` and `spendable_outputs >= 5`, non-coinbase.
+- Address reuse `< 15%` and input/output address overlap `< 15%`.
+- At least `40%` of spendable outputs belong to equal-denomination clusters (`>= 3` outputs for single-denomination JoinMarket style, or `>= 2` repeated denominations).
+- **Coordinator Fee Sink Discovery:** Extracts the smallest unique output (`<= 0.01 BTC` and `< 3%` of total output) as `fee_sink_address`; recurring sinks across multiple candidate rounds highlight potential new coordinators.
+
+### Conservative Co-Spend Clustering (`CoSpendClusterer`)
+- Applies the **Common-Input-Ownership Heuristic (CIOH)** strictly to **non-CoinJoin** multi-input transactions (`2 <= unique_inputs <= 80`) when all flagged anchors in the transaction agree on a single flagged entity.
+- Never propagates labels across detected CoinJoin or candidate CoinJoin transactions.

@@ -10,6 +10,7 @@ import aiosqlite
 
 from app.db.schema import SCHEMA_SQL
 from app.detectors.base import DetectedRound
+from app.detectors.discovery import CandidateRound
 from app.ingestion.base import NormalizedTx
 
 
@@ -307,6 +308,120 @@ class MixerRepository:
         async with self.conn.execute("SELECT COUNT(*) AS cnt FROM address_labels") as cur:
             row = await cur.fetchone()
             return int(row["cnt"]) if row else 0
+
+    async def get_labels_by_addresses(self, addresses: list[str]) -> dict[str, dict[str, Any]]:
+        """Batch-fetch address_labels rows keyed by address."""
+        clean = [a.strip() for a in dict.fromkeys(addresses) if a and a.strip()]
+        if not clean:
+            return {}
+        result: dict[str, dict[str, Any]] = {}
+        for i in range(0, len(clean), 200):
+            chunk = clean[i : i + 200]
+            placeholders = ",".join("?" for _ in chunk)
+            async with self.conn.execute(
+                f"SELECT * FROM address_labels WHERE address IN ({placeholders})",
+                chunk,
+            ) as cur:
+                for row in await cur.fetchall():
+                    result[str(row["address"])] = dict(row)
+        return result
+
+    async def get_unlabeled_round_addresses(self, limit: int = 50) -> list[str]:
+        """Return recent input, output, or exit addresses from rounds missing attribution."""
+        async with self.conn.execute(
+            """
+            SELECT addr FROM (
+                SELECT ri.address AS addr, ri.timestamp AS ts FROM round_inputs ri
+                UNION ALL
+                SELECT ro.exit_address AS addr, ro.timestamp AS ts FROM round_outputs ro
+                UNION ALL
+                SELECT ro.address AS addr, ro.timestamp AS ts FROM round_outputs ro
+            ) sub
+            LEFT JOIN address_labels al ON al.address = sub.addr
+            WHERE sub.addr IS NOT NULL AND al.address IS NULL
+            GROUP BY sub.addr
+            ORDER BY MAX(sub.ts) DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ) as cur:
+            return [str(r["addr"]) for r in await cur.fetchall()]
+
+    async def save_mixer_candidate(self, candidate: CandidateRound) -> None:
+        """Persist a newly discovered CoinJoin / mixer candidate transaction."""
+        await self.conn.execute(
+            """
+            INSERT INTO mixer_candidates (
+                txid, candidate_kind, block_height, timestamp,
+                input_count, output_count, equal_denom_count, equal_output_ratio,
+                top_denom_sats, total_out_sats, fee_sink_address, confidence
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(txid) DO UPDATE SET
+                candidate_kind = excluded.candidate_kind,
+                equal_output_ratio = excluded.equal_output_ratio,
+                confidence = excluded.confidence
+            """,
+            (
+                candidate.txid,
+                candidate.candidate_kind,
+                candidate.block_height,
+                candidate.timestamp,
+                candidate.input_count,
+                candidate.output_count,
+                candidate.equal_denom_count,
+                candidate.equal_output_ratio,
+                candidate.top_denom_sats,
+                candidate.total_out_sats,
+                candidate.fee_sink_address,
+                candidate.confidence,
+            ),
+        )
+        await self.conn.commit()
+
+    async def list_mixer_candidates(
+        self,
+        kind: str | None = None,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        clauses = ["1=1"]
+        params: list[Any] = []
+        if kind:
+            clauses.append("candidate_kind = ?")
+            params.append(kind)
+        params.append(limit)
+        async with self.conn.execute(
+            f"""
+            SELECT * FROM mixer_candidates
+            WHERE {' AND '.join(clauses)}
+            ORDER BY timestamp DESC, confidence DESC
+            LIMIT ?
+            """,
+            params,
+        ) as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+    async def get_discovered_coordinators(self, min_rounds: int = 2) -> list[dict[str, Any]]:
+        """Aggregate recurring candidate fee-sink addresses indicating a coordinator."""
+        async with self.conn.execute(
+            """
+            SELECT
+                mc.fee_sink_address AS address,
+                mc.candidate_kind,
+                COUNT(*) AS round_count,
+                SUM(mc.total_out_sats) AS total_volume_sats,
+                MAX(mc.timestamp) AS last_seen_ts,
+                al.entity_name,
+                al.category
+            FROM mixer_candidates mc
+            LEFT JOIN address_labels al ON al.address = mc.fee_sink_address
+            WHERE mc.fee_sink_address IS NOT NULL
+            GROUP BY mc.fee_sink_address, mc.candidate_kind
+            HAVING COUNT(*) >= ?
+            ORDER BY round_count DESC, total_volume_sats DESC
+            """,
+            (min_rounds,),
+        ) as cur:
+            return [dict(r) for r in await cur.fetchall()]
 
     async def get_overview(self, mixer_type: str, now_ts: int | None = None) -> dict[str, Any]:
         """Compute Arkham-style mixer KPI summary."""

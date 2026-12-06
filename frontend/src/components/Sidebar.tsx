@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  Compass,
   Database,
   GitFork,
   Layers,
@@ -18,7 +19,8 @@ export type NavSection =
   | "overview"
   | "pin_trace"
   | "flagged"
-  | "rounds";
+  | "rounds"
+  | "discovery";
 
 interface SidebarProps {
   activeMixer: MixerSlug;
@@ -91,6 +93,16 @@ export function Sidebar({
       active: activeSection === "rounds",
       onClick: () => {
         onSelectSection("rounds");
+        onCloseMobile();
+      },
+    },
+    {
+      id: "discovery",
+      label: "New Mixers",
+      icon: Compass,
+      active: activeSection === "discovery",
+      onClick: () => {
+        onSelectSection("discovery");
         onCloseMobile();
       },
     },

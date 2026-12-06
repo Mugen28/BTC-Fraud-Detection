@@ -6,7 +6,13 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from app.api.schemas import LabelCreateRequest, MixerSlug, SyncTriggerRequest
+from app.api.schemas import (
+    ArkmImportRequest,
+    LabelCreateRequest,
+    MixerSlug,
+    PublicAmlEnrichRequest,
+    SyncTriggerRequest,
+)
 from app.detectors.analyzer import rank_withdrawals_for_pin
 
 router = APIRouter(prefix="/api")
@@ -431,3 +437,62 @@ async def trigger_sync(request: Request, payload: SyncTriggerRequest | None = No
 
     sync_result = await sync_service.sync_once(max_blocks=req.max_blocks)
     return {"sync": sync_result, "attribution": attr_result}
+
+
+@router.get("/discovery/candidates")
+async def list_discovery_candidates(
+    request: Request,
+    kind: str | None = Query(default=None),
+    limit: int = Query(default=100, ge=1, le=300),
+) -> dict[str, Any]:
+    """List transactions flagged as emerging/new CoinJoin mixer candidates."""
+    repo = request.app.state.repo
+    items = await repo.list_mixer_candidates(kind=kind, limit=limit)
+    for row in items:
+        row["total_out_btc"] = _sats_to_btc(row["total_out_sats"])
+        row["top_denom_btc"] = _sats_to_btc(row["top_denom_sats"])
+    return {"items": items}
+
+
+@router.get("/discovery/coordinators")
+async def list_discovered_coordinators(
+    request: Request,
+    min_rounds: int = Query(default=2, ge=1, le=100),
+) -> dict[str, Any]:
+    """List recurring fee-sink addresses indicating potential new mixer coordinators."""
+    repo = request.app.state.repo
+    items = await repo.get_discovered_coordinators(min_rounds=min_rounds)
+    for row in items:
+        row["total_volume_btc"] = _sats_to_btc(row["total_volume_sats"])
+    return {"items": items}
+
+
+@router.post("/attribution/enrich-publicaml")
+async def enrich_via_publicaml(
+    request: Request,
+    payload: PublicAmlEnrichRequest | None = None,
+) -> dict[str, Any]:
+    """Enrich unlabeled round addresses using keyless PublicAML v2."""
+    req = payload or PublicAmlEnrichRequest()
+    attribution = request.app.state.attribution_service
+    return await attribution.enrich_unknown_round_addresses(limit=req.limit)
+
+
+@router.post("/attribution/import-arkm")
+async def import_arkm_crawler(
+    request: Request,
+    payload: ArkmImportRequest | None = None,
+) -> dict[str, Any]:
+    """Import Bitcoin exchange and entity labels from an arkm crawler output directory."""
+    settings = request.app.state.settings
+    attribution = request.app.state.attribution_service
+    target_dir = (payload.directory if payload else None) or settings.arkm_crawler_output_dir
+    if not target_dir:
+        raise HTTPException(
+            status_code=400,
+            detail="Provide directory in request body or configure ARKM_CRAWLER_OUTPUT_DIR",
+        )
+    try:
+        return await attribution.import_arkm_crawler_directory(target_dir)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

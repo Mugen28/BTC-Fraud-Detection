@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import logging
 import time
+from pathlib import Path
 from typing import Any
 
 import httpx
 
+from app.attribution.arkm_importer import load_arkm_crawler_labels
 from app.attribution.ofac import fetch_ofac_labels
+from app.attribution.publicaml import PUBLICAML_V2_URL, enrich_addresses_via_publicaml
 from app.attribution.ransomwhere import fetch_ransomwhere_labels
 from app.attribution.seed_labels import SEED_LABELS
 from app.attribution.tagpacks import fetch_curated_tagpacks
@@ -20,9 +23,15 @@ logger = logging.getLogger(__name__)
 class AttributionService:
     """Syncs built-in seed labels and public OSINT repositories into SQLite."""
 
-    def __init__(self, repo: MixerRepository, ttl_hours: int = 24) -> None:
+    def __init__(
+        self,
+        repo: MixerRepository,
+        ttl_hours: int = 24,
+        publicaml_url: str = PUBLICAML_V2_URL,
+    ) -> None:
         self.repo = repo
         self.ttl_seconds = ttl_hours * 3600
+        self.publicaml_url = publicaml_url
 
     async def ensure_seed_labels(self) -> int:
         """Insert baseline seed labels idempotently."""
@@ -76,3 +85,32 @@ class AttributionService:
         stats["total_loaded"] = upserted
         stats["status"] = "completed"
         return stats
+
+    async def enrich_unknown_round_addresses(self, limit: int = 50) -> dict[str, Any]:
+        """Query keyless PublicAML v2 for unlabeled addresses seen in CoinJoin rounds."""
+        addrs = await self.repo.get_unlabeled_round_addresses(limit=limit)
+        if not addrs:
+            return {"status": "nothing_to_enrich", "queried": 0, "labeled": 0}
+
+        try:
+            async with httpx.AsyncClient(
+                timeout=20.0,
+                headers={"User-Agent": "bitcoin-mixer-intel/0.1"},
+            ) as client:
+                labels = await enrich_addresses_via_publicaml(
+                    client,
+                    addrs,
+                    url=self.publicaml_url,
+                )
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.warning("PublicAML enrichment failed: %s", exc)
+            return {"status": "error", "queried": len(addrs), "labeled": 0, "error": str(exc)}
+
+        saved = await self.repo.upsert_labels(labels)
+        return {"status": "ok", "queried": len(addrs), "labeled": saved}
+
+    async def import_arkm_crawler_directory(self, directory: Path | str) -> dict[str, Any]:
+        """Import Bitcoin exchange and Arkham entity labels from an arkm crawler output folder."""
+        labels, counts = load_arkm_crawler_labels(directory)
+        saved = await self.repo.upsert_labels(labels)
+        return {"status": "ok", "saved": saved, "sources": counts}

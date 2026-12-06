@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { DiscoveryPanel } from "@/components/DiscoveryPanel";
 import { ExitBreakdownPanel } from "@/components/ExitBreakdownPanel";
 import { FlaggedEntriesPanel } from "@/components/FlaggedEntriesPanel";
 import { FlowsExplorer } from "@/components/FlowsExplorer";
@@ -13,8 +14,10 @@ import { TopNav } from "@/components/TopNav";
 import { TracerDrawer } from "@/components/TracerDrawer";
 import { api } from "@/lib/api";
 import type {
+  CandidateRound,
   ChartPoint,
   DepositItem,
+  DiscoveredCoordinator,
   ExitBreakdown,
   FlaggedEntry,
   HealthStatus,
@@ -48,6 +51,8 @@ export default function DashboardPage() {
   const [withdrawals, setWithdrawals] = useState<WithdrawalItem[]>([]);
   const [flaggedEntries, setFlaggedEntries] = useState<FlaggedEntry[]>([]);
   const [exits, setExits] = useState<ExitBreakdown | null>(null);
+  const [candidates, setCandidates] = useState<CandidateRound[]>([]);
+  const [coordinators, setCoordinators] = useState<DiscoveredCoordinator[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [isSyncingNow, setIsSyncingNow] = useState(false);
@@ -58,7 +63,7 @@ export default function DashboardPage() {
   const loadAll = useCallback(async () => {
     try {
       setApiError(null);
-      const [h, ov, ch, rds, deps, wds, flg, ex] = await Promise.all([
+      const [h, ov, ch, rds, deps, wds, flg, ex, cands, coords] = await Promise.all([
         api.getHealth(),
         api.getOverview(activeMixer),
         api.getCharts(activeMixer, bucket, selectedRange.startTs, selectedRange.endTs),
@@ -83,6 +88,8 @@ export default function DashboardPage() {
         }),
         api.getFlagged(activeMixer),
         api.getExits(activeMixer),
+        api.getDiscoveryCandidates(),
+        api.getDiscoveredCoordinators(2),
       ]);
 
       setHealth(h);
@@ -94,6 +101,8 @@ export default function DashboardPage() {
       setPinnedDetails(wds.pinned);
       setFlaggedEntries(flg.items);
       setExits(ex);
+      setCandidates(cands.items);
+      setCoordinators(coords.items);
     } catch (err: unknown) {
       setApiError(err instanceof Error ? err.message : "Unable to connect to backend API");
     } finally {
@@ -146,7 +155,9 @@ export default function DashboardPage() {
         ? `${mixerDisplayName} — Flagged Entities`
         : activeSection === "rounds"
           ? `${mixerDisplayName} — Mixing Rounds`
-          : `${mixerDisplayName} Overview`;
+          : activeSection === "discovery"
+            ? "New Mixer & Coordinator Discovery"
+            : `${mixerDisplayName} Overview`;
 
   return (
     <div className="flex min-h-screen w-full overflow-x-hidden bg-[#F7F8FA] text-[#111214]">
@@ -300,6 +311,23 @@ export default function DashboardPage() {
               />
               <RoundsTable rounds={rounds} onOpenTracer={(txid) => setTracerTarget({ txid })} />
             </>
+          )}
+
+          {activeSection === "discovery" && (
+            <DiscoveryPanel
+              candidates={candidates}
+              coordinators={coordinators}
+              onPromoteCoordinator={async (addr, kind) => {
+                await api.createLabel({
+                  address: addr,
+                  entity_name: `Discovered Coordinator (${kind})`,
+                  category: "mixer",
+                  is_flagged: false,
+                  notes: "Promoted from recurring fee-sink discovery",
+                });
+                await loadAll();
+              }}
+            />
           )}
         </main>
       </div>
