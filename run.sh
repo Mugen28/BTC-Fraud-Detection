@@ -132,8 +132,8 @@ done
 
 (
   cd "$FRONTEND_DIR"
-  # Clear stale production/webpack .next cache so next dev never hits __webpack_modules__ mismatches
-  rm -rf .next
+  # Clear stale dev cache so next dev starts with clean webpack chunks
+  rm -rf .next-dev
   exec npx next dev --port "$FRONTEND_PORT"
 ) &
 FRONTEND_PID=$!

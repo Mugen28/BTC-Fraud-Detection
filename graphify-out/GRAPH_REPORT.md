@@ -1,7 +1,7 @@
 # Graph Report - bitcoin-mixer-detection  (2026-12-06)
 
 ## Corpus Check
-- Corpus is ~32,358 words - fits in a single context window. You may not need a graph.
+- Corpus is ~32,379 words - fits in a single context window. You may not need a graph.
 
 ## Summary
 - 602 nodes · 1497 edges · 30 communities (18 shown, 12 thin omitted)
